@@ -1,127 +1,174 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-const navLinks = [
-  "Platform",
-  "Resources",
-  "Solutions",
-  "Enterprise",
-  "Career",
+const links = [
+  { label: "FEATURES",  section: "features"  },
+  { label: "COMPARE",   section: "comparison"},
+  { label: "SHOWCASE",  section: "showcase"  },
+  { label: "FAQ",       section: "faq"       },
+  { label: "PRICING",   section: "pricing"   },
 ];
 
-export function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
+function scrollTo(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+export default function Navbar() {
+  const [scrolled, setScrolled]           = useState(false);
+  const [active, setActive]               = useState("");
+  const [menuOpen, setMenuOpen]           = useState(false);
+
+  /* ── scroll detection ── */
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /* ── active section via IntersectionObserver ── */
+  useEffect(() => {
+    const ids = links.map((l) => l.section).filter(Boolean);
+    const obs: IntersectionObserver[] = [];
+
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const o = new IntersectionObserver(
+        ([entry]) => { if (entry.isIntersecting) setActive(id); },
+        { rootMargin: "-35% 0px -60% 0px" }
+      );
+      o.observe(el);
+      obs.push(o);
+    });
+
+    return () => obs.forEach((o) => o.disconnect());
+  }, []);
 
   return (
-    <>
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b-[0.5px] border-white/50 bg-black text-white">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
-          {/* Left: Brand */}
-          <Link
-            href="/"
-            className="font-serif text-xl font-semibold text-white/90"
-          >
-            BestSearch
-          </Link>
+    <header
+      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+      style={{
+        background:       scrolled ? "rgba(10,10,10,0.88)" : "transparent",
+        backdropFilter:   scrolled ? "blur(14px)"          : "none",
+        WebkitBackdropFilter: scrolled ? "blur(14px)"      : "none",
+        borderBottom:     scrolled ? "1px solid var(--border)"   : "1px solid transparent",
+      }}
+    >
+      <div className="flex items-center justify-between h-[60px] px-6 md:px-[48px] max-w-[1400px] mx-auto">
 
-          {/* Center: Nav options - desktop only */}
-          <div className="absolute left-1/2 hidden -translate-x-1/2 gap-8 md:flex">
-            {navLinks.map((label) => (
-              <Link
+        {/* ── Logo ── */}
+        <a href="#" className="flex items-center gap-[10px] shrink-0 group">
+          <span className="w-[10px] h-[10px] bg-[var(--accent)] group-hover:scale-110 transition-transform" />
+          <span className="font-grotesk text-[13px] font-bold text-[var(--foreground)] tracking-[2.5px]">
+            BestSearch
+          </span>
+        </a>
+
+        {/* ── Desktop nav ── */}
+        <nav className="hidden md:flex items-center gap-[36px]">
+          {links.map(({ label, section }) => {
+            const isActive = active === section;
+            return (
+              <button
                 key={label}
-                href="#"
-                className="text-sm text-white/80 transition hover:text-white"
+                onClick={() => scrollTo(section)}
+                className="relative font-ibm-mono text-[10px] tracking-[1.5px] transition-colors duration-150 bg-transparent border-none cursor-pointer"
+                style={{ color: isActive ? "var(--accent)" : "var(--muted-foreground)" }}
+                onMouseEnter={(e) => {
+                  if (!isActive) (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.color = isActive ? "var(--accent)" : "var(--muted-foreground)";
+                }}
               >
                 {label}
-              </Link>
-            ))}
-          </div>
+                <span
+                  className="absolute left-0 -bottom-[3px] h-[1.5px] bg-[var(--accent)] transition-all duration-300"
+                  style={{ width: isActive ? "100%" : "0%" }}
+                />
+              </button>
+            );
+          })}
+        </nav>
 
-          {/* Right: Desktop - Login & Get Started */}
-          <div className="hidden items-center gap-6 md:flex">
-            <Link
-              href="#"
-              className="text-base font-medium text-white/90 transition hover:text-white"
-            >
-              Login
-            </Link>
-            <Link
-              href="#"
-              className="rounded-md bg-white px-4 py-2 text-base font-medium text-black transition hover:bg-white/90"
-            >
-              Get Started
-            </Link>
-          </div>
-
-          {/* Right: Mobile - Menu button & Get Started */}
-          <div className="flex items-center gap-3 md:hidden">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="flex flex-col gap-1.5 p-2 text-white/90"
-              aria-label="Open menu"
-            >
-              <span className="h-0.5 w-5 bg-current" />
-              <span className="h-0.5 w-5 bg-current" />
-              <span className="h-0.5 w-5 bg-current" />
-            </button>
-            <Link
-              href="#"
-              className="rounded-md bg-white px-3 py-2 text-sm font-medium text-black transition hover:bg-white/90"
-            >
-              Get Started
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* Mobile menu modal */}
-      {menuOpen && (
-        <div
-          className="fixed inset-0 z-[60] bg-black/70 md:hidden"
-          onClick={() => setMenuOpen(false)}
-          onKeyDown={(e) => e.key === "Escape" && setMenuOpen(false)}
-          role="button"
-          tabIndex={0}
-          aria-label="Close menu"
-        />
-      )}
-      <div
-        className={`fixed right-0 top-0 z-[70] h-full w-72 max-w-[85vw] border-l border-white/20 bg-black px-6 py-6 pt-20 transition-transform duration-200 md:hidden ${
-          menuOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => setMenuOpen(false)}
-          className="absolute right-4 top-4 text-2xl text-white/90"
-          aria-label="Close menu"
-        >
-          ×
-        </button>
-        <nav className="flex flex-col gap-1">
-          {navLinks.map((label) => (
-            <Link
-              key={label}
-              href="#"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-md px-3 py-3 text-sm text-white/80 transition hover:bg-white/10 hover:text-white"
-            >
-              {label}
-            </Link>
-          ))}
-          <div className="my-2 border-t border-white/20" />
-          <Link
+        {/* ── Desktop CTA ── */}
+        <div className="hidden md:flex items-center gap-[14px]">
+          <a
             href="#"
-            onClick={() => setMenuOpen(false)}
-            className="rounded-md px-3 py-3 text-sm font-medium text-white/90 transition hover:bg-white/10 hover:text-white"
+            className="font-ibm-mono text-[10px] text-[var(--muted-foreground)] tracking-[1.5px] hover:text-[var(--foreground)] transition-colors"
           >
-            Login
-          </Link>
+            LOG IN
+          </a>
+          <a
+            href="#"
+            className="font-grotesk text-[11px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:bg-[var(--foreground)] transition-colors"
+          >
+            Start Free Trial
+          </a>
+        </div>
+
+        {/* ── Mobile burger ── */}
+        <button
+          className="md:hidden flex flex-col gap-[5px] p-2 -mr-2"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Toggle menu"
+        >
+          <span
+            className="block w-[20px] h-[1.5px] bg-[var(--foreground)] transition-transform duration-200 origin-center"
+            style={{ transform: menuOpen ? "translateY(6.5px) rotate(45deg)" : "none" }}
+          />
+          <span
+            className="block w-[20px] h-[1.5px] bg-[var(--foreground)] transition-opacity duration-200"
+            style={{ opacity: menuOpen ? 0 : 1 }}
+          />
+          <span
+            className="block w-[20px] h-[1.5px] bg-[var(--foreground)] transition-transform duration-200 origin-center"
+            style={{ transform: menuOpen ? "translateY(-6.5px) rotate(-45deg)" : "none" }}
+          />
+        </button>
+      </div>
+
+      {/* ── Mobile drawer ── */}
+      <div
+        className="md:hidden overflow-hidden transition-all duration-300"
+        style={{
+          maxHeight:    menuOpen ? "400px" : "0px",
+          background:   "rgba(10,10,10,0.97)",
+          backdropFilter: "blur(14px)",
+          borderBottom: menuOpen ? "1px solid #1E1E1E" : "none",
+        }}
+      >
+        <nav className="flex flex-col px-6 py-5 gap-0">
+          {links.map(({ label, section }) => {
+            const isActive = active === section;
+            return (
+              <button
+                key={label}
+                onClick={() => { scrollTo(section); setMenuOpen(false); }}
+                className="flex items-center gap-2 w-full font-ibm-mono text-[12px] tracking-[2px] py-[14px] border-b border-[#141414] transition-colors bg-transparent border-x-0 border-t-0 cursor-pointer"
+                style={{ color: isActive ? "var(--accent)" : "var(--muted-foreground)" }}
+              >
+                <span
+                  className="w-[4px] h-[4px] rounded-full shrink-0 transition-colors"
+                  style={{ background: isActive ? "var(--accent)" : "var(--border)" }}
+                />
+                {label}
+              </button>
+            );
+          })}
+          <div className="flex flex-col gap-[10px] pt-5">
+            <a href="#" className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] tracking-[1.5px]">LOG IN</a>
+            <a
+              href="#"
+              className="font-grotesk text-[11px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
+            >
+              Start Free Trial
+            </a>
+          </div>
         </nav>
       </div>
-    </>
+    </header>
   );
 }
