@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import SectionHeader from "./SectionHeader";
 
 interface FeatureCardProps {
@@ -28,8 +29,8 @@ function FeatureCard({
   );
   return (
     <div
-      className="flex flex-col gap-5 p-8 md:p-[32px] border w-full md:flex-1 md:h-[320px]"
-      style={{ backgroundColor: bgColor, borderColor }}
+      className="flex flex-col gap-5 p-8 md:p-[32px] border w-full md:flex-1 md:h-[320px] bg-[var(--feature-bg)] hover:bg-[var(--accent)] transition-colors duration-200"
+      style={{ "--feature-bg": bgColor, borderColor } as CSSProperties}
     >
       <div className="w-[40px] h-[40px] shrink-0" style={{ backgroundColor: iconColor }} />
       <h3 className="font-grotesk text-[18px] font-bold text-[var(--foreground)] tracking-[1px] leading-[1.2] whitespace-pre-line">

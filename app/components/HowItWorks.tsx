@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import SectionHeader from "./SectionHeader";
 
 interface StepCardProps {
@@ -19,8 +20,8 @@ function StepCard({
 }: StepCardProps) {
   return (
     <div
-      className="flex flex-col gap-4 p-8 md:p-[40px] border w-full md:flex-1 min-w-0 overflow-hidden min-h-[260px]"
-      style={{ backgroundColor: bgColor, borderColor, borderWidth }}
+      className="flex flex-col gap-4 p-8 md:p-[40px] border w-full md:flex-1 min-w-0 overflow-hidden min-h-[260px] bg-[var(--step-bg)] hover:bg-[var(--accent)] transition-colors duration-200"
+      style={{ "--step-bg": bgColor, borderColor, borderWidth } as CSSProperties}
     >
       <span className="font-grotesk text-[48px] font-bold text-[var(--accent)] tracking-[-2px] shrink-0">
         {number}

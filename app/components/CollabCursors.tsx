@@ -2,7 +2,7 @@
 
 const CURSORS = [
   {
-    name: "ALEX_K",
+    name: "PERPLEXITY",
     color: "var(--accent)",
     textColor: "var(--background)",
     animName: "cursor-alex",
@@ -18,7 +18,7 @@ const CURSORS = [
     }`,
   },
   {
-    name: "SARA_M",
+    name: "CHATGPT",
     color: "#FF6B35",
     textColor: "#FFFFFF",
     animName: "cursor-sara",
@@ -34,7 +34,7 @@ const CURSORS = [
     }`,
   },
   {
-    name: "JIN_L",
+    name: "CLAUDE",
     color: "#4ADE80",
     textColor: "var(--background)",
     animName: "cursor-jin",
@@ -50,7 +50,7 @@ const CURSORS = [
     }`,
   },
   {
-    name: "MILA_V",
+    name: "GEMINI",
     color: "#60A5FA",
     textColor: "var(--background)",
     animName: "cursor-mila",

@@ -1,12 +1,41 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import GlitchText from "./GlitchText";
 import CollabCursors from "./CollabCursors";
 
+const agents = [
+  {
+    name: "ChatGPT",
+    image: "https://static.vecteezy.com/system/resources/previews/021/608/790/non_2x/chatgpt-logo-chat-gpt-icon-on-black-background-free-vector.jpg",
+  },
+  {
+    name: "Claude",
+    image: "https://media.licdn.com/dms/image/v2/D4E0BAQFko-zWIZk_pw/company-logo_200_200/B4EZhiRWKvHgAI-/0/1753995371543/claude_logo?e=2147483647&v=beta&t=CVNmFKyWig0Uo78oAr3II6KVLu_o0aXPtnt4S6XgOr8",
+  },
+  {
+    name: "Gemini",
+    image: "https://mir-s3-cdn-cf.behance.net/projects/404/994157188450701.Y3JvcCwxNjE2LDEyNjQsMCww.png",
+  },
+  {
+    name: "Perplexity",
+    image: "https://framerusercontent.com/images/gcMkPKyj2RX8EOEja8A1GWvCb7E.jpg?width=2000&height=2000",
+  },
+];
+
 export default function Hero() {
   const [mounted, setMounted] = useState(false);
+  const [agentIndex, setAgentIndex] = useState(0);
+
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setAgentIndex((prev) => (prev + 1) % agents.length);
+    }, 3000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <section className="relative flex flex-col items-center w-full bg-background py-16 px-6 md:py-[100px] md:px-[120px] overflow-hidden">
@@ -26,8 +55,30 @@ export default function Hero() {
         <br />
         <GlitchText text="SEARCH ERA." speed={45} delay={400} />
       </h1>
-      <h1 className="font-grotesk text-[clamp(32px,10vw,96px)] font-bold text-accent tracking-[-1px] leading-none text-center w-full max-w-[1100px]">
-        <GlitchText text="Scale AI Visibility, Not Effort." speed={45} delay={700} />
+      <h1 className="font-grotesk text-[clamp(32px,10vw,96px)] font-bold text-accent tracking-[-1px] leading-none text-center w-full max-w-[1100px] min-h-[1.2em] flex items-center justify-center gap-3 md:gap-5">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={agents[agentIndex].name}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            className="inline-flex items-center justify-center gap-3 md:gap-5"
+          >
+            <img
+              src={agents[agentIndex].image}
+              alt=""
+              className="shrink-0 object-contain rounded-[4px]"
+              style={{
+                width: "0.85em",
+                height: "0.85em",
+                minWidth: 28,
+                minHeight: 28,
+              }}
+            />
+            <span>{agents[agentIndex].name}</span>
+          </motion.span>
+        </AnimatePresence>
       </h1>
 
       <div className="h-8 md:h-[32px]" />
