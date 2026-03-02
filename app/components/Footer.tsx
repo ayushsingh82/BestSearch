@@ -15,17 +15,16 @@ export default function Footer() {
               BestSearch
             </span>
           </div>
-          <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] leading-[1.6] max-w-[260px]">
-            THE INDUSTRIAL-GRADE DESIGN SYSTEM. BUILT FOR BUILDERS WHO DON&apos;T
-            COMPROMISE.
+          <p className="font-ibm-mono text-[11px] text-[var(--foreground)]/80 tracking-[1px] leading-[1.6] max-w-[260px]">
+            THE COMPLETE GEO PLATFORM FOR MODERN MARKETERS. TRACK, ANALYZE, OPTIMIZE AI PRESENCE.
           </p>
           <div className="flex gap-[12px]">
             {[{ label: "X" }, { label: "GH" }, { label: "LI" }].map((s) => (
               <button
                 key={s.label}
-                className="flex items-center justify-center w-[36px] h-[36px] bg-[#111111] border border-[var(--border)] hover:border-[var(--muted-foreground)] transition-colors"
+                className="flex items-center justify-center w-[36px] h-[36px] bg-[#111111] border border-[var(--border)] hover:border-[var(--foreground)]/50 transition-colors"
               >
-                <span                   className="font-grotesk text-[10px] font-bold text-[#AAAAAA]">
+                <span className="font-grotesk text-[10px] font-bold text-[var(--foreground)]">
                   {s.label}
                 </span>
               </button>
@@ -48,7 +47,7 @@ export default function Footer() {
                 <a
                   key={link}
                   href="#"
-                  className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] tracking-[1px] hover:text-[#CCCCCC] transition-colors"
+                  className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 tracking-[1px] hover:text-[var(--foreground)] transition-colors"
                 >
                   {link}
                 </a>
@@ -60,14 +59,14 @@ export default function Footer() {
 
       {/* Bottom bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full px-6 md:px-[120px] py-4 md:h-[56px] border-t border-t-[#1D1D1D] gap-3 sm:gap-0">
-        <span className="font-ibm-mono text-[11px] text-[#666666] tracking-[1px]">
+        <span className="font-ibm-mono text-[11px] text-[var(--foreground)]/70 tracking-[1px]">
           © 2025 BestSearch. All rights reserved.
         </span>
         <div className="flex items-center gap-6 md:gap-[32px]">
-          <a href="#" className="font-ibm-mono text-[11px] text-[#666666] tracking-[1px] hover:text-[#AAAAAA] transition-colors">
+          <a href="#" className="font-ibm-mono text-[11px] text-[var(--foreground)]/70 tracking-[1px] hover:text-[var(--foreground)] transition-colors">
             PRIVACY
           </a>
-          <a href="#" className="font-ibm-mono text-[11px] text-[#666666] tracking-[1px] hover:text-[#AAAAAA] transition-colors">
+          <a href="#" className="font-ibm-mono text-[11px] text-[var(--foreground)]/70 tracking-[1px] hover:text-[var(--foreground)] transition-colors">
             TERMS
           </a>
           <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[1px]">

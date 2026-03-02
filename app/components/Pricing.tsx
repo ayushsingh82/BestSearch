@@ -59,7 +59,7 @@ function PricingCard({
         <span className="font-grotesk text-[48px] font-bold tracking-[-2px] leading-none" style={{ color: priceColor }}>
           {price}
         </span>
-        <span className="font-ibm-mono text-[13px] text-[#555555] tracking-[1px] mb-[6px]">/MO</span>
+        <span className="font-ibm-mono text-[13px] text-[var(--foreground)]/70 tracking-[1px] mb-[6px]">/MO</span>
       </div>
 
       {/* Feature list */}
@@ -69,13 +69,13 @@ function PricingCard({
             <div key={i} className="flex items-center gap-3">
               <span
                 className="font-ibm-mono text-[14px] leading-none shrink-0"
-                style={{ color: f.included ? accentColor : "#333333" }}
+                style={{ color: f.included ? accentColor : "var(--foreground)" }}
               >
                 {f.included ? "+" : "—"}
               </span>
               <span
                 className="font-ibm-mono text-[11px] tracking-[1px]"
-                style={{ color: f.included ? "#A0A09A" : "#3D3D3D" }}
+                style={{ color: f.included ? "var(--foreground)" : "rgba(245,245,240,0.6)" }}
               >
                 {f.label}
               </span>
@@ -142,9 +142,9 @@ export default function Pricing() {
           tier="STARTER"
           name="GEO ESSENTIALS"
           price="€89"
-          btnLabel="Start Free Trial →"
+          btnLabel="Get Started →"
           features={BUILDER_FEATURES}
-          accentColor="#555555"
+          accentColor="var(--foreground)"
         />
         <PricingCard
           tier="MOST POPULAR"
@@ -155,7 +155,7 @@ export default function Pricing() {
           nameColor="var(--accent)"
           price="€89"
           priceColor="var(--accent)"
-          btnLabel="Start Free Trial →"
+          btnLabel="Get Started →"
           btnLabelColor="var(--background)"
           bgColor="#111111"
           borderColor="var(--accent)"

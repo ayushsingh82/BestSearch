@@ -5,15 +5,15 @@ import SectionHeader from "./SectionHeader";
 
 const faqs = [
   {
-    question: "IS PIXELCRAFT REALLY FREE TO START?",
+    question: "WHAT IS BESTSEARCH?",
     answer:
-      "YES. THE BUILDER PLAN IS FREE FOREVER. NO CREDIT CARD REQUIRED. 50 COMPONENTS, 1 PROJECT, AND FULL COMMUNITY ACCESS. UPGRADE ANYTIME — NO LOCK-IN, NO DARK PATTERNS.",
+      "BESTSEARCH IS THE COMPLETE GEO (GENERATIVE ENGINE OPTIMIZATION) PLATFORM FOR MODERN MARKETERS. TRACK, ANALYZE, OPTIMIZE, AND MEASURE YOUR BRAND'S AI PRESENCE ACROSS CHATGPT, PERPLEXITY, GEMINI, CLAUDE, AND COPILOT — ALL IN ONE DASHBOARD.",
     defaultOpen: true,
   },
-  { question: "DO I NEED TO KNOW HOW TO CODE?", answer: "NO. PIXELCRAFT IS DESIGNED FOR BOTH DESIGNERS AND DEVELOPERS. OUR VISUAL EDITOR REQUIRES ZERO CODING KNOWLEDGE TO BUILD PIXEL-PERFECT UIS." },
-  { question: "HOW DOES EXPORT WORK?", answer: "SELECT ANY COMPONENT OR FRAME AND EXPORT TO REACT, VUE, FLUTTER, SVG, OR CSS WITH ONE CLICK. CODE IS CLEAN, PRODUCTION-READY, AND FOLLOWS YOUR CHOSEN FRAMEWORK CONVENTIONS." },
-  { question: "CAN I MIGRATE FROM FIGMA?", answer: "YES. USE OUR FIGMA IMPORT PLUGIN TO BRING YOUR EXISTING DESIGNS INTO PIXELCRAFT. COMPONENTS, STYLES, AND LAYOUTS ARE AUTOMATICALLY CONVERTED." },
-  { question: "WHAT FORMATS CAN I EXPORT TO?", answer: "REACT, VUE, ANGULAR, SVELTE, FLUTTER, HTML/CSS, SVG, AND TAILWIND. MORE FRAMEWORKS COMING SOON." },
+  { question: "WHAT IS THE AI VISIBILITY SCORE™?", answer: "OUR PROPRIETARY METRIC THAT SHOWS EXACTLY WHERE YOUR BRAND RANKS IN AI ANSWERS VS. COMPETITORS. TRACK CITATIONS, MENTIONS, AND SHARE-OF-VOICE ACROSS MAJOR AI ENGINES." },
+  { question: "HOW DOES THE 7-DAY FREE TRIAL WORK?", answer: "START YOUR FREE TRIAL WITH NO CREDIT CARD. GET FULL ACCESS TO MULTI-ENGINE COVERAGE, THE 5M+ PROMPT LIBRARY, AI VISIBILITY SCORE, AND TRAFFIC IMPACT ANALYTICS. CANCEL ANYTIME." },
+  { question: "WHICH AI ENGINES DO YOU TRACK?", answer: "CHATGPT, PERPLEXITY, GEMINI, CLAUDE, AND COPILOT — ALL IN ONE DASHBOARD. WE DETECT CRAWLERS LIKE GPTBOT AND CLAUDEBOT AND CORRELATE AI REFERRAL TRAFFIC WITH REVENUE." },
+  { question: "WHAT IS THE COMPETITOR BATTLEMAP?", answer: "SEE YOUR RIVALS' AI RANKINGS CHANGE IN REAL-TIME. KNOW WHICH SOURCES AI TRUSTS MOST AND OPTIMIZE YOUR DOMAIN SIGNALS TO WIN IN THE AI SEARCH ERA." },
 ];
 
 export default function FAQ() {
@@ -25,7 +25,7 @@ export default function FAQ() {
         <SectionHeader
           label="[08] // FAQ"
           title={"GOT\nQUESTIONS?"}
-          subtitle="EVERYTHING YOU NEED TO KNOW BEFORE SHIPPING YOUR FIRST PIXEL."
+          subtitle="EVERYTHING YOU NEED TO KNOW ABOUT GEO AND AI VISIBILITY."
           titleWidth="w-full"
           subtitleWidth="w-full"
         />
@@ -43,7 +43,7 @@ export default function FAQ() {
                 className="flex items-center justify-between w-full py-5 md:h-[72px] text-left gap-4"
                 onClick={() => setOpenIndex(isOpen ? -1 : i)}
               >
-                <span className="font-grotesk text-[14px] md:text-[16px] font-bold text-[var(--foreground)] tracking-[1px]">
+                <span className="font-grotesk text-[14px] md:text-[16px] font-bold text-light tracking-[1px]">
                   {faq.question}
                 </span>
                 <div
@@ -52,7 +52,7 @@ export default function FAQ() {
                 >
                   <span
                     className="font-ibm-mono text-[14px] font-bold"
-                    style={{ color: isOpen ? "var(--background)" : "var(--muted-foreground)" }}
+                    style={{ color: isOpen ? "var(--background)" : "#f5f5f0" }}
                   >
                     {isOpen ? "—" : "+"}
                   </span>
@@ -60,7 +60,7 @@ export default function FAQ() {
               </button>
               {isOpen && faq.answer && (
                 <div className="pb-8">
-                  <p className="font-ibm-mono text-[12px] md:text-[13px] text-[var(--muted-foreground)] tracking-[1px] leading-[1.6]">
+                  <p className="font-ibm-mono text-[12px] md:text-[13px] text-light-muted tracking-[1px] leading-[1.6]">
                     {faq.answer}
                   </p>
                 </div>
@@ -73,7 +73,7 @@ export default function FAQ() {
 
       {/* CTA */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-[16px] pt-10 md:pt-[48px]">
-        <span className="font-ibm-mono text-[13px] text-[#555555] tracking-[1px]">
+        <span className="font-ibm-mono text-[13px] text-light-muted tracking-[1px]">
           STILL HAVE QUESTIONS?
         </span>
         <span className="font-ibm-mono text-[13px] font-bold text-[var(--accent)] tracking-[1px] cursor-pointer hover:underline">

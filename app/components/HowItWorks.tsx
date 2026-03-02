@@ -19,16 +19,16 @@ function StepCard({
 }: StepCardProps) {
   return (
     <div
-      className="flex flex-col gap-4 p-8 md:p-[40px] border w-full md:flex-1 md:h-[260px]"
+      className="flex flex-col gap-4 p-8 md:p-[40px] border w-full md:flex-1 min-w-0 overflow-hidden min-h-[260px]"
       style={{ backgroundColor: bgColor, borderColor, borderWidth }}
     >
-      <span className="font-grotesk text-[48px] font-bold text-[var(--accent)] tracking-[-2px]">
+      <span className="font-grotesk text-[48px] font-bold text-[var(--accent)] tracking-[-2px] shrink-0">
         {number}
       </span>
-      <h3 className="font-grotesk text-[20px] font-bold text-[var(--foreground)] tracking-[1px] leading-[1.2] whitespace-pre-line">
+      <h3 className="font-grotesk text-[20px] font-bold text-light tracking-[1px] leading-[1.2] whitespace-pre-line break-words min-h-0">
         {title}
       </h3>
-      <p className="font-ibm-mono text-[11px] text-[#555555] tracking-[1px] leading-[1.5]">
+      <p className="font-ibm-mono text-[11px] text-light-muted tracking-[1px] leading-[1.5] break-words overflow-hidden min-h-0">
         {description}
       </p>
     </div>

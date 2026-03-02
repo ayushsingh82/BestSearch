@@ -50,10 +50,8 @@ export default function Navbar() {
     <header
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       style={{
-        background:       scrolled ? "rgba(10,10,10,0.88)" : "transparent",
-        backdropFilter:   scrolled ? "blur(14px)"          : "none",
-        WebkitBackdropFilter: scrolled ? "blur(14px)"      : "none",
-        borderBottom:     scrolled ? "1px solid var(--border)"   : "1px solid transparent",
+        background: "#0a0a0a",
+        borderBottom: "1px solid var(--border)",
       }}
     >
       <div className="flex items-center justify-between h-[60px] px-6 md:px-[48px] max-w-[1400px] mx-auto">
@@ -61,7 +59,7 @@ export default function Navbar() {
         {/* ── Logo ── */}
         <a href="#" className="flex items-center gap-[10px] shrink-0 group">
           <span className="w-[10px] h-[10px] bg-[var(--accent)] group-hover:scale-110 transition-transform" />
-          <span className="font-grotesk text-[13px] font-bold text-[var(--foreground)] tracking-[2.5px]">
+          <span className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[2.5px]">
             BestSearch
           </span>
         </a>
@@ -74,7 +72,7 @@ export default function Navbar() {
               <button
                 key={label}
                 onClick={() => scrollTo(section)}
-                className="relative font-ibm-mono text-[10px] tracking-[1.5px] transition-colors duration-150 bg-transparent border-none cursor-pointer"
+                className="relative font-ibm-mono text-[12px] tracking-[1.5px] transition-colors duration-150 bg-transparent border-none cursor-pointer"
                 style={{ color: isActive ? "var(--accent)" : "var(--muted-foreground)" }}
                 onMouseEnter={(e) => {
                   if (!isActive) (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)";
@@ -97,15 +95,15 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-[14px]">
           <a
             href="#"
-            className="font-ibm-mono text-[10px] text-[var(--muted-foreground)] tracking-[1.5px] hover:text-[var(--foreground)] transition-colors"
+            className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 tracking-[1.5px] hover:text-[var(--foreground)] transition-colors"
           >
             LOG IN
           </a>
           <a
             href="#"
-            className="font-grotesk text-[11px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:bg-[var(--foreground)] transition-colors"
+            className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:bg-[var(--foreground)] transition-colors"
           >
-            Start Free Trial
+            Get Started
           </a>
         </div>
 
@@ -147,8 +145,8 @@ export default function Navbar() {
               <button
                 key={label}
                 onClick={() => { scrollTo(section); setMenuOpen(false); }}
-                className="flex items-center gap-2 w-full font-ibm-mono text-[12px] tracking-[2px] py-[14px] border-b border-[#141414] transition-colors bg-transparent border-x-0 border-t-0 cursor-pointer"
-                style={{ color: isActive ? "var(--accent)" : "var(--muted-foreground)" }}
+                className="flex items-center gap-2 w-full font-ibm-mono text-[14px] tracking-[2px] py-[14px] border-b border-[#141414] transition-colors bg-transparent border-x-0 border-t-0 cursor-pointer"
+                style={{ color: isActive ? "var(--accent)" : "var(--foreground)" }}
               >
                 <span
                   className="w-[4px] h-[4px] rounded-full shrink-0 transition-colors"
@@ -159,12 +157,12 @@ export default function Navbar() {
             );
           })}
           <div className="flex flex-col gap-[10px] pt-5">
-            <a href="#" className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] tracking-[1.5px]">LOG IN</a>
+            <a href="#" className="font-ibm-mono text-[14px] text-[var(--foreground)]/80 tracking-[1.5px]">LOG IN</a>
             <a
               href="#"
-              className="font-grotesk text-[11px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
+              className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
             >
-              Start Free Trial
+              Get Started
             </a>
           </div>
         </nav>

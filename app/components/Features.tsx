@@ -35,7 +35,7 @@ function FeatureCard({
       <h3 className="font-grotesk text-[18px] font-bold text-[var(--foreground)] tracking-[1px] leading-[1.2] whitespace-pre-line">
         {title}
       </h3>
-      <p className="font-ibm-mono text-[12px] text-[#666666] tracking-[1px] leading-[1.6]">
+      <p className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 tracking-[1px] leading-[1.6]">
         {description}
       </p>
       <div

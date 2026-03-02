@@ -9,7 +9,7 @@ const slides = [
     tagBg: "var(--accent)",
     tagColor: "var(--background)",
     idx: "01 / 04",
-    idxColor: "#444444",
+    idxColor: "var(--foreground)",
     title: "FORGE ANALYTICS\nDASHBOARD",
     by: "GEO PLATFORM // TRACK AI VISIBILITY WITH BESTSEARCH",
     border: "#2D2D2D",
@@ -33,7 +33,7 @@ const slides = [
     tagBg: "#1A1A1A",
     tagColor: "var(--accent)",
     idx: "03 / 04",
-    idxColor: "#444444",
+    idxColor: "var(--foreground)",
     title: "NEXUS MOBILE\nSYSTEM",
     by: "BY NEXUS CO. // CROSS-PLATFORM, 4 DAYS",
     border: "#2D2D2D",
@@ -45,7 +45,7 @@ const slides = [
     tagBg: "var(--accent)",
     tagColor: "var(--background)",
     idx: "04 / 04",
-    idxColor: "#444444",
+    idxColor: "var(--foreground)",
     title: "VORTEX MARKETING\nSITE",
     by: "BY VORTEX SYS // LAUNCH READY IN 2 DAYS",
     border: "#2D2D2D",
@@ -76,7 +76,7 @@ export default function Showcase() {
             onClick={prev}
             className="flex items-center justify-center w-[48px] h-[48px] bg-[#111111] border-2 border-[#3D3D3D] hover:border-[var(--muted-foreground)] transition-colors"
           >
-            <span className="font-grotesk text-[18px] font-bold text-[var(--muted-foreground)]">&lt;</span>
+            <span className="font-grotesk text-[18px] font-bold text-light">&lt;</span>
           </button>
           <button
             onClick={next}
@@ -94,7 +94,7 @@ export default function Showcase() {
           style={{ backgroundColor: slide.bg, borderColor: slide.border }}
         >
           <div className="flex items-center justify-center h-[160px] bg-[#1A1A1A] border border-[#2D2D2D]">
-            <span className="font-ibm-mono text-[11px] text-[#333333] tracking-[2px]">[SCREENSHOT]</span>
+            <span className="font-ibm-mono text-[11px] text-light-dim tracking-[2px]">[SCREENSHOT]</span>
           </div>
           <div className="flex items-center justify-between w-full">
             <div
@@ -109,10 +109,10 @@ export default function Showcase() {
               {slide.idx}
             </span>
           </div>
-          <h3 className="font-grotesk text-[20px] font-bold text-[var(--foreground)] tracking-[1px] leading-[1.2] whitespace-pre-line">
+          <h3 className="font-grotesk text-[20px] font-bold text-light tracking-[1px] leading-[1.2] whitespace-pre-line">
             {slide.title}
           </h3>
-          <p className="font-ibm-mono text-[11px] text-[#555555] tracking-[1px]">{slide.by}</p>
+          <p className="font-ibm-mono text-[11px] text-light-muted tracking-[1px]">{slide.by}</p>
         </div>
       </div>
 
@@ -129,7 +129,7 @@ export default function Showcase() {
             style={{ backgroundColor: s.bg, borderColor: s.border }}
           >
             <div className="flex items-center justify-center h-[200px] bg-[#1A1A1A] border border-[#2D2D2D]">
-              <span className="font-ibm-mono text-[11px] text-[#333333] tracking-[2px]">[SCREENSHOT]</span>
+              <span className="font-ibm-mono text-[11px] text-light-dim tracking-[2px]">[SCREENSHOT]</span>
             </div>
             <div className="flex items-center justify-between w-full">
               <div
@@ -144,10 +144,10 @@ export default function Showcase() {
                 {s.idx}
               </span>
             </div>
-            <h3 className="font-grotesk text-[20px] font-bold text-[var(--foreground)] tracking-[1px] leading-[1.2] whitespace-pre-line">
+            <h3 className="font-grotesk text-[20px] font-bold text-light tracking-[1px] leading-[1.2] whitespace-pre-line">
               {s.title}
             </h3>
-            <p className="font-ibm-mono text-[11px] text-[#555555] tracking-[1px]">{s.by}</p>
+            <p className="font-ibm-mono text-[11px] text-light-muted tracking-[1px]">{s.by}</p>
           </div>
         ))}
         </div>
@@ -160,14 +160,14 @@ export default function Showcase() {
             key={i}
             onClick={() => setActive(i)}
             className="h-[4px] transition-all"
-            style={{ width: i === active ? 32 : 8, backgroundColor: i === active ? "var(--accent)" : "#333333" }}
+            style={{ width: i === active ? 32 : 8, backgroundColor: i === active ? "var(--accent)" : "rgba(255,255,255,0.35)" }}
           />
         ))}
       </div>
 
       {/* Footer */}
       <div className="flex items-center justify-between px-6 md:px-[120px] pb-16 md:pb-[100px]">
-        <span className="font-ibm-mono text-[11px] text-[#444444] tracking-[2px]">
+        <span className="font-ibm-mono text-[11px] text-light-muted tracking-[2px]">
           SHOWING 0{active + 1} OF 04 PROJECTS
         </span>
         <span className="font-ibm-mono text-[11px] text-[var(--accent)] tracking-[2px] cursor-pointer hover:underline">

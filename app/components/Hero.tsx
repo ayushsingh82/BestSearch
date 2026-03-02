@@ -45,7 +45,7 @@ export default function Hero() {
       <div className="flex flex-col sm:flex-row items-center gap-4 md:gap-[16px] w-full sm:w-auto">
         <button className="flex items-center justify-center w-full sm:w-[220px] h-[56px] bg-accent hover:opacity-90 transition-colors">
           <span className="font-grotesk text-[12px] font-bold text-accent-foreground tracking-[2px]">
-            Start Free Trial
+            Get Started
           </span>
         </button>
         <button className="flex items-center justify-center w-full sm:w-[200px] h-[56px] bg-background border-2 border-border hover:border-muted-foreground transition-colors">
@@ -297,7 +297,7 @@ function DesignInterfaceSVG({ mounted }: { mounted: boolean }) {
 
         {/* CTA buttons */}
         <rect x="310" y="236" width="100" height="24" fill="var(--accent)" />
-        <text x="325" y="252" fontFamily="monospace" fontSize="7" fill="#0A0A0A" fontWeight="700" letterSpacing={0.5}>START FREE</text>
+        <text x="325" y="252" fontFamily="monospace" fontSize="7" fill="#0A0A0A" fontWeight="700" letterSpacing={0.5}>START TRIAL</text>
         <rect x="418" y="236" width="90" height="24" fill="none" stroke="#3D3D3D" strokeWidth="1.5" />
         <text x="430" y="252" fontFamily="monospace" fontSize="7" fill="var(--muted-foreground)" letterSpacing={0.5}>VIEW DOCS</text>
 
@@ -308,7 +308,7 @@ function DesignInterfaceSVG({ mounted }: { mounted: boolean }) {
         <circle cx="322" cy="289" r="3" fill="#FF5F57" />
         <circle cx="332" cy="289" r="3" fill="#FEBC2E" />
         <circle cx="342" cy="289" r="3" fill="#28C840" />
-        <text x="360" y="293" fontFamily="monospace" fontSize="7" fill="#333" letterSpacing={1}>preview.tsx — PixelCraft</text>
+        <text x="360" y="293" fontFamily="monospace" fontSize="7" fill="#333" letterSpacing={1}>preview — BestSearch</text>
 
         {/* Code lines */}
         {codeLines.map((cl, i) => (

@@ -9,7 +9,6 @@ import Comparison from "./components/Comparison";
 import Showcase from "./components/Showcase";
 import FAQ from "./components/FAQ";
 import Pricing from "./components/Pricing";
-import FinalCTA from "./components/FinalCTA";
 import Footer from "./components/Footer";
 
 export default function Home() {
@@ -26,7 +25,6 @@ export default function Home() {
       <Showcase />
       <FAQ />
       <Pricing />
-      <FinalCTA />
       <Footer />
     </main>
   );

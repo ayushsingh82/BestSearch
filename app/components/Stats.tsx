@@ -7,8 +7,8 @@ const stats = [
   
   export default function Stats() {
     return (
-      <section className="flex flex-col w-full bg-accent py-12 px-6 md:py-[80px] md:px-[120px]">
-        <span className="font-ibm-mono text-[12px] font-bold text-accent-foreground tracking-[3px]">
+      <section className="flex flex-col w-full bg-background py-12 px-6 md:py-[80px] md:px-[120px]">
+        <span className="font-ibm-mono text-[12px] font-bold text-[var(--foreground)] tracking-[3px]">
           [03] // BY THE NUMBERS — BESTSEARCH
         </span>
         <div className="h-8 md:h-[32px]" />
@@ -17,16 +17,16 @@ const stats = [
             <div
               key={stat.label}
               className={`flex flex-col gap-2 items-center justify-center py-6 md:py-0 md:h-[160px] md:flex-1
-                ${stat.border ? "md:border-r-2 md:border-r-[var(--background)]" : ""}
+                ${stat.border ? "md:border-r-2 md:border-r-[var(--border)]" : ""}
                 ${i === 0 ? "md:pr-[40px]" : i === stats.length - 1 ? "md:pl-[40px]" : "md:px-[40px]"}
-                ${i % 2 === 0 ? "border-r-2 border-r-[var(--background)] pr-4 md:border-r-0 md:pr-0" : "pl-4 md:pl-0"}
-                ${i >= 2 ? "border-t-2 border-t-[var(--background)] pt-4 md:border-t-0 md:pt-0" : ""}
+                ${i % 2 === 0 ? "border-r-2 border-r-[var(--border)] pr-4 md:border-r-0 md:pr-0" : "pl-4 md:pl-0"}
+                ${i >= 2 ? "border-t-2 border-t-[var(--border)] pt-4 md:border-t-0 md:pt-0" : ""}
               `}
             >
-              <span className="font-grotesk text-[40px] md:text-[64px] font-bold text-accent-foreground tracking-[-2px] leading-none">
+              <span className="font-grotesk text-[40px] md:text-[64px] font-bold text-[var(--foreground)] tracking-[-2px] leading-none">
                 {stat.value}
               </span>
-              <span className="font-ibm-mono text-[10px] md:text-[12px] font-bold text-[#1A1A1A] tracking-[2px]">
+              <span className="font-ibm-mono text-[10px] md:text-[12px] font-bold text-[var(--foreground)]/80 tracking-[2px]">
                 {stat.label}
               </span>
             </div>
