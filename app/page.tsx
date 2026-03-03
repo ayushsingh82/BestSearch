@@ -1,4 +1,3 @@
-import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import PixelDivider from "./components/PixelDivider";
 import Features from "./components/Features";
@@ -14,7 +13,6 @@ import Footer from "./components/Footer";
 export default function Home() {
   return (
     <main className="flex w-full flex-col bg-background pt-[60px]">
-      <Navbar />
       <Hero />
       <PixelDivider />
       <Features />

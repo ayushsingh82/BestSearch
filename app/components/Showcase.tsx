@@ -5,49 +5,49 @@ import SectionHeader from "./SectionHeader";
 
 const slides = [
   {
-    tag: "[DASHBOARD]",
+    tag: "[GEO WIN]",
     tagBg: "var(--accent)",
     tagColor: "var(--background)",
     idx: "01 / 04",
     idxColor: "var(--foreground)",
-    title: "FORGE ANALYTICS\nDASHBOARD",
-    by: "GEO PLATFORM // TRACK AI VISIBILITY WITH BESTSEARCH",
+    title: "B2B SAAS\nVISIBILITY LIFT",
+    by: "BESTSEARCH // +41% AI SHARE OF VOICE IN 30 DAYS",
     border: "#2D2D2D",
     bg: "#111111",
     tagBorder: "",
   },
   {
-    tag: "[DESIGN SYS]",
+    tag: "[ECOMMERCE]",
     tagBg: "#111111",
     tagColor: "var(--accent)",
     idx: "02 / 04",
     idxColor: "var(--accent)",
-    title: "AXIOM COMPONENT\nLIBRARY",
-    by: "BY AXIOM INC // 200 COMPONENTS IN 1 WEEK",
+    title: "DTC FOOTWEAR\nAI DISCOVERY WALL",
+    by: "PERPLEXITY + CHATGPT // 5.2X MORE AI REFERRAL TRAFFIC",
     border: "var(--accent)",
     bg: "#0F0F0F",
     tagBorder: "var(--accent)",
   },
   {
-    tag: "[MOBILE APP]",
+    tag: "[AGENCY PLAYBOOK]",
     tagBg: "#1A1A1A",
     tagColor: "var(--accent)",
     idx: "03 / 04",
     idxColor: "var(--foreground)",
-    title: "NEXUS MOBILE\nSYSTEM",
-    by: "BY NEXUS CO. // CROSS-PLATFORM, 4 DAYS",
+    title: "GEO SERVICE\nLINE AT SCALE",
+    by: "SEO AGENCY // 27 CLIENTS MONITORED IN ONE DASHBOARD",
     border: "#2D2D2D",
     bg: "var(--background)",
     tagBorder: "var(--accent)",
   },
   {
-    tag: "[LANDING PAGE]",
+    tag: "[ENTERPRISE]",
     tagBg: "var(--accent)",
     tagColor: "var(--background)",
     idx: "04 / 04",
     idxColor: "var(--foreground)",
-    title: "VORTEX MARKETING\nSITE",
-    by: "BY VORTEX SYS // LAUNCH READY IN 2 DAYS",
+    title: "GLOBAL BRAND\nAI INFLUENCE MAP",
+    by: "CMO VIEW // EXECUTIVE GEO DASHBOARD ACROSS 4 ENGINES",
     border: "#2D2D2D",
     bg: "#111111",
     tagBorder: "",
@@ -67,8 +67,8 @@ export default function Showcase() {
       {/* Header */}
       <div className="flex items-end justify-between px-6 md:px-[120px]">
         <SectionHeader
-          label="[07] // SHOWCASE"
-          title={"SCALE AI\nVISIBILITY."}
+          label="[07] // GEO IN THE WILD"
+          title={"REAL AI\nVISIBILITY WINS."}
           titleWidth="w-full max-w-[600px]"
         />
         <div className="flex items-center gap-[8px] shrink-0">

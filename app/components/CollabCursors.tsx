@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 const CURSORS = [
   {
     name: "PERPLEXITY",
@@ -68,6 +70,11 @@ const CURSORS = [
 ];
 
 export default function CollabCursors() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) return null;
+
   return (
     <div
       className="absolute inset-0 overflow-hidden pointer-events-none hidden md:block"

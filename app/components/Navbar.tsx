@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import type { User } from "@supabase/supabase-js";
 
 const links = [
   { label: "FEATURES",  section: "features"  },
@@ -19,6 +23,26 @@ export default function Navbar() {
   const [scrolled, setScrolled]           = useState(false);
   const [active, setActive]               = useState("");
   const [menuOpen, setMenuOpen]           = useState(false);
+  const [user, setUser]                   = useState<User | null>(null);
+  const router = useRouter();
+
+  /* ── auth ── */
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data: { user: u } }) => setUser(u));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleLogout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    setMenuOpen(false);
+    router.push("/");
+    router.refresh();
+  };
 
   /* ── scroll detection ── */
   useEffect(() => {
@@ -57,12 +81,12 @@ export default function Navbar() {
       <div className="flex items-center justify-between h-[60px] px-6 md:px-[48px] max-w-[1400px] mx-auto">
 
         {/* ── Logo ── */}
-        <a href="#" className="flex items-center gap-[10px] shrink-0 group">
+        <Link href="/" className="flex items-center gap-[10px] shrink-0 group">
           <span className="w-[10px] h-[10px] bg-[var(--accent)] group-hover:scale-110 transition-transform" />
           <span className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[2.5px]">
             BestSearch
           </span>
-        </a>
+        </Link>
 
         {/* ── Desktop nav ── */}
         <nav className="hidden md:flex items-center gap-[36px]">
@@ -93,18 +117,38 @@ export default function Navbar() {
 
         {/* ── Desktop CTA ── */}
         <div className="hidden md:flex items-center gap-[14px]">
-          <a
-            href="#"
-            className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 tracking-[1.5px] hover:text-[var(--foreground)] transition-colors"
-          >
-            LOG IN
-          </a>
-          <a
-            href="#"
-            className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:bg-[var(--foreground)] transition-colors"
-          >
-            Get Started
-          </a>
+          {user ? (
+            <>
+              <Link
+                href="/dashboard"
+                className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 tracking-[1.5px] hover:text-[var(--foreground)] transition-colors"
+              >
+                DASHBOARD
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:opacity-90 transition-opacity"
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 tracking-[1.5px] hover:text-[var(--foreground)] transition-colors"
+              >
+                LOG IN
+              </Link>
+              <Link
+                href="/login"
+                className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:bg-[var(--foreground)] transition-colors"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
         </div>
 
         {/* ── Mobile burger ── */}
@@ -157,13 +201,29 @@ export default function Navbar() {
             );
           })}
           <div className="flex flex-col gap-[10px] pt-5">
-            <a href="#" className="font-ibm-mono text-[14px] text-[var(--foreground)]/80 tracking-[1.5px]">LOG IN</a>
-            <a
-              href="#"
-              className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
-            >
-              Get Started
-            </a>
+            {user ? (
+              <>
+                <Link href="/dashboard" className="font-ibm-mono text-[14px] text-[var(--foreground)]/80 tracking-[1.5px]" onClick={() => setMenuOpen(false)}>DASHBOARD</Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:opacity-90 transition-colors"
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="font-ibm-mono text-[14px] text-[var(--foreground)]/80 tracking-[1.5px]" onClick={() => setMenuOpen(false)}>LOG IN</Link>
+                <Link
+                  href="/login"
+                  className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       </div>

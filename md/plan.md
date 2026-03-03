@@ -1,5 +1,9 @@
 **bestSearch 8-Week MVP → €50K MRR**
 
+> **Start here:** For a stripped-down 5–7 day build order (auth → Perplexity scan → score → dashboard → Stripe), see **[final-execution-plan.md](./final-execution-plan.md)**. No extra engines or complexity until the core flow works.
+
+---
+
 ## 🚀 2-Week Ultra-Lean MVP (Perplexity Only)
 
 ```text
