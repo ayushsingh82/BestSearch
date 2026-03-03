@@ -1,7 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import type { ScanResponse, EngineResult } from "@/app/api/scan/route";
+import { useState, useEffect } from "react";
+import type { ScanResponse } from "@/app/api/scan/route";
+import type { LeaderboardEntry } from "@/lib/scoring";
+import type { ConsensusEntry } from "@/lib/consensus";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  CartesianGrid,
+} from "recharts";
 
 const ENGINE_OPTIONS = [
   { value: "perplexity", label: "Perplexity" },
@@ -9,13 +23,33 @@ const ENGINE_OPTIONS = [
   { value: "gemini", label: "Gemini" },
 ] as const;
 
+type TabId = string;
+
+type ScanListItem = {
+  id: string;
+  query: string;
+  created_at: string;
+  volatility_index: number | null;
+  stability_label: string | null;
+  top_scores: Record<string, number>;
+};
+
 export default function DashboardPage() {
-  const [brand, setBrand] = useState("");
-  const [category, setCategory] = useState("");
+  const [query, setQuery] = useState("");
   const [selectedEngines, setSelectedEngines] = useState<string[]>(["perplexity"]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResponse | null>(null);
+  const [activeTab, setActiveTab] = useState<TabId>("perplexity");
+  const [trendData, setTrendData] = useState<ScanListItem[]>([]);
+
+  useEffect(() => {
+    if (!result?.query) return;
+    fetch(`/api/scans?query=${encodeURIComponent(result.query)}&limit=7`)
+      .then((r) => r.json())
+      .then((data: { scans: ScanListItem[] }) => setTrendData(data.scans ?? []))
+      .catch(() => setTrendData([]));
+  }, [result?.query]);
 
   const toggleEngine = (engine: string) => {
     setSelectedEngines((prev) =>
@@ -26,8 +60,8 @@ export default function DashboardPage() {
   };
 
   const handleScan = async () => {
-    if (!brand.trim() || !category.trim()) {
-      setError("Brand and category are required.");
+    if (!query.trim()) {
+      setError("Enter a search query.");
       return;
     }
     if (selectedEngines.length === 0) {
@@ -42,8 +76,7 @@ export default function DashboardPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          brand: brand.trim(),
-          category: category.trim(),
+          query: query.trim(),
           engines: selectedEngines,
         }),
       });
@@ -53,6 +86,8 @@ export default function DashboardPage() {
         return;
       }
       setResult(data as ScanResponse);
+      const engineIds = Object.keys(data.engines ?? {});
+      if (engineIds.length) setActiveTab(engineIds[0]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Request failed");
     } finally {
@@ -60,19 +95,58 @@ export default function DashboardPage() {
     }
   };
 
+  const tabs: { id: TabId; label: string }[] = result
+    ? [
+        ...Object.keys(result.engines).map((id) => ({
+          id,
+          label: ENGINE_OPTIONS.find((o) => o.value === id)?.label ?? id,
+        })),
+        { id: "consensus", label: "Consensus" },
+      ]
+    : [];
+
+  const trendChartData = trendData
+    .slice()
+    .reverse()
+    .map((s) => {
+      const scores = Object.values(s.top_scores).filter((n) => n != null);
+      const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+      return {
+        date: new Date(s.created_at).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+        }),
+        top_score: Number(avg.toFixed(1)),
+      };
+    });
+
+  const divergenceData = (() => {
+    if (!result?.engines) return [];
+    const names = new Set<string>();
+    Object.values(result.engines).forEach((entries) =>
+      entries.slice(0, 5).forEach((e) => names.add(e.name))
+    );
+    return Array.from(names).slice(0, 5).map((name) => {
+      const point: Record<string, string | number> = { name: name.length > 12 ? name.slice(0, 12) + "…" : name };
+      Object.entries(result.engines).forEach(([engine, entries]) => {
+        const entry = entries.find((e) => e.name === name);
+        point[ENGINE_OPTIONS.find((o) => o.value === engine)?.label ?? engine] = entry?.score ?? 0;
+      });
+      return point;
+    });
+  })();
+
   return (
     <div className="min-h-screen bg-background pt-[60px]">
       <div className="max-w-[900px] mx-auto px-6 py-12 md:px-[48px]">
         <div className="flex flex-col gap-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="font-grotesk text-[28px] md:text-[36px] font-bold text-[var(--foreground)] tracking-tight">
-                Dashboard
-              </h1>
-              <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] mt-1">
-                Run multi-engine scans (login skipped for testing)
-              </p>
-            </div>
+          <div>
+            <h1 className="font-grotesk text-[28px] md:text-[36px] font-bold text-[var(--foreground)] tracking-tight">
+              Dashboard
+            </h1>
+            <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] mt-1">
+              Query → leaderboard → consensus, volatility, trend
+            </p>
           </div>
 
           <div className="border border-[var(--border)] p-8 bg-[#0D0D0D]">
@@ -80,29 +154,19 @@ export default function DashboardPage() {
               Run a scan
             </h2>
             <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] mt-2 max-w-[560px]">
-              Enter brand and category, select one or more engines, then click Scan. Requires API keys in .env.local per engine.
+              Enter a search query. We run variations, get ranked lists from each engine, aggregate into a leaderboard and consensus, and persist full data.
             </p>
 
             <div className="mt-6 flex flex-col gap-4">
               <div className="flex flex-wrap gap-4 items-end">
-                <div className="flex flex-col gap-1">
-                  <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px]">BRAND</span>
+                <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
+                  <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px]">QUERY</span>
                   <input
                     type="text"
-                    placeholder="e.g. Nike"
-                    value={brand}
-                    onChange={(e) => setBrand(e.target.value)}
-                    className="h-[44px] w-[220px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px]">CATEGORY</span>
-                  <input
-                    type="text"
-                    placeholder="e.g. Sneakers"
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="h-[44px] w-[220px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]"
+                    placeholder="e.g. best veg restaurant in Punjabi Bagh Delhi"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    className="h-[44px] w-full max-w-[400px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
                   />
                 </div>
                 <button
@@ -145,28 +209,123 @@ export default function DashboardPage() {
 
           {result && (
             <div className="border border-[var(--border)] p-6 bg-[#0D0D0D]">
-              <h2 className="font-grotesk text-[18px] font-bold text-[var(--foreground)] tracking-[1px]">
-                Results
-              </h2>
-              <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] mt-1">
-                {result.brand} · {result.category}
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-6 items-baseline">
+              <div className="flex flex-wrap items-center gap-4 justify-between">
                 <div>
-                  <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px]">COMBINED SCORE</span>
-                  <p className="font-grotesk text-[32px] font-bold text-[var(--accent)]">
-                    {result.combinedScore}%
+                  <h2 className="font-grotesk text-[18px] font-bold text-[var(--foreground)] tracking-[1px]">
+                    Analytics
+                  </h2>
+                  <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] mt-1">
+                    {result.query}
                   </p>
                 </div>
-                {Object.entries(result.engines).map(([engine, stats]) => (
-                  <EngineCard key={engine} engine={engine} stats={stats} />
-                ))}
+                <div className="flex items-center gap-3">
+                  <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)]">
+                    Combined: <strong className="text-[var(--accent)]">{result.combinedScore}</strong>
+                  </span>
+                  {result.volatility && (
+                    <span
+                      className="font-ibm-mono text-[11px] px-2 py-1 rounded border border-[var(--border)]"
+                      title="Rank volatility across recent scans"
+                    >
+                      {result.volatility.stability_label} ({result.volatility.volatility_index})
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <pre className="mt-6 p-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[11px] text-[var(--muted-foreground)] overflow-x-auto rounded">
-                {JSON.stringify(result, null, 2)}
-              </pre>
+              {tabs.length > 0 && (
+                <div className="flex gap-1 mt-6 border-b border-[var(--border)]">
+                  {tabs.map(({ id, label }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setActiveTab(id)}
+                      className={`font-ibm-mono text-[12px] px-4 py-2 -mb-px border-b-2 transition-colors ${
+                        activeTab === id
+                          ? "border-[var(--accent)] text-[var(--foreground)]"
+                          : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-6">
+                {activeTab === "consensus" && result.consensus && (
+                  <ConsensusTable entries={result.consensus} />
+                )}
+                {activeTab !== "consensus" && result.engines[activeTab] && (
+                  <LeaderboardTable
+                    engine={activeTab}
+                    entries={result.engines[activeTab]}
+                  />
+                )}
+              </div>
+
+              {trendChartData.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-3">
+                    Trend (top score · last 7 scans)
+                  </h3>
+                  <div className="h-[200px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={trendChartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                        <XAxis dataKey="date" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
+                        <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
+                        <Tooltip
+                          contentStyle={{ background: "#111", border: "1px solid var(--border)" }}
+                          labelStyle={{ color: "var(--foreground)" }}
+                        />
+                        <Line type="monotone" dataKey="top_score" stroke="var(--accent)" strokeWidth={2} dot={{ fill: "var(--accent)" }} name="Avg top score" />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              )}
+
+              {divergenceData.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-3">
+                    Engine divergence (top 5)
+                  </h3>
+                  <div className="h-[220px] w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={divergenceData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+                        <XAxis dataKey="name" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} />
+                        <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
+                        <Tooltip
+                          contentStyle={{ background: "#111", border: "1px solid var(--border)" }}
+                        />
+                        <Legend />
+                        {Object.keys(result.engines).map((engine, i) => {
+                          const label = ENGINE_OPTIONS.find((o) => o.value === engine)?.label ?? engine;
+                          const colors = ["var(--accent)", "#60A5FA", "#4ADE80"];
+                          return (
+                            <Bar
+                              key={engine}
+                              dataKey={label}
+                              fill={colors[i % colors.length]}
+                              radius={[0, 2, 2, 0]}
+                            />
+                          );
+                        })}
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              )}
+
+              <details className="mt-6">
+                <summary className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] cursor-pointer">
+                  Raw JSON
+                </summary>
+                <pre className="mt-2 p-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[11px] text-[var(--muted-foreground)] overflow-x-auto rounded">
+                  {JSON.stringify(result, null, 2)}
+                </pre>
+              </details>
             </div>
           )}
 
@@ -175,7 +334,7 @@ export default function DashboardPage() {
               Scan history
             </h2>
             <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-2">
-              Save to Supabase and list here once auth is re-enabled.
+              Scans are stored in Supabase (scans + scan_results). Use GET /api/scans for list and trend.
             </p>
           </div>
         </div>
@@ -184,19 +343,109 @@ export default function DashboardPage() {
   );
 }
 
-function EngineCard({ engine, stats }: { engine: string; stats: EngineResult }) {
-  const label = ENGINE_OPTIONS.find((o) => o.value === engine)?.label ?? engine;
+function LeaderboardTable({
+  entries,
+}: {
+  engine: string;
+  entries: LeaderboardEntry[];
+}) {
   return (
-    <div className="border border-[var(--border)] p-4 min-w-[160px] bg-[#111]">
-      <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] uppercase">
-        {label}
-      </p>
-      <p className="font-grotesk text-[20px] font-bold text-[var(--foreground)] mt-1">
-        {stats.score}%
-      </p>
-      <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-2">
-        Mentions: {stats.mentions} · Rate: {stats.mentionRate}% · Avg rank: {stats.avgRank}
-      </p>
+    <div className="border border-[var(--border)] overflow-hidden rounded">
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="bg-[#111] border-b border-[var(--border)]">
+            <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Rank
+            </th>
+            <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Business
+            </th>
+            <th className="text-right font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Score
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.length === 0 ? (
+            <tr>
+              <td colSpan={3} className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-6 text-center">
+                No results
+              </td>
+            </tr>
+          ) : (
+            entries.map((entry, i) => (
+              <tr
+                key={`${entry.name}-${i}`}
+                className="border-b border-[var(--border)] last:border-b-0"
+              >
+                <td className="font-ibm-mono text-[12px] text-[var(--foreground)] px-4 py-3">
+                  {i + 1}
+                </td>
+                <td className="font-grotesk text-[14px] text-[var(--foreground)] px-4 py-3">
+                  {entry.name}
+                </td>
+                <td className="font-ibm-mono text-[12px] text-[var(--accent)] px-4 py-3 text-right">
+                  {entry.score}
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ConsensusTable({ entries }: { entries: ConsensusEntry[] }) {
+  return (
+    <div className="border border-[var(--border)] overflow-hidden rounded">
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="bg-[#111] border-b border-[var(--border)]">
+            <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Rank
+            </th>
+            <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Business
+            </th>
+            <th className="text-right font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Consensus
+            </th>
+            <th className="text-right font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Engines
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.length === 0 ? (
+            <tr>
+              <td colSpan={4} className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-6 text-center">
+                No results
+              </td>
+            </tr>
+          ) : (
+            entries.map((entry, i) => (
+              <tr
+                key={`${entry.name}-${i}`}
+                className="border-b border-[var(--border)] last:border-b-0"
+              >
+                <td className="font-ibm-mono text-[12px] text-[var(--foreground)] px-4 py-3">
+                  {i + 1}
+                </td>
+                <td className="font-grotesk text-[14px] text-[var(--foreground)] px-4 py-3">
+                  {entry.name}
+                </td>
+                <td className="font-ibm-mono text-[12px] text-[var(--accent)] px-4 py-3 text-right">
+                  {entry.consensus_score}
+                </td>
+                <td className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-3 text-right">
+                  {entry.engines_count}
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
     </div>
   );
 }

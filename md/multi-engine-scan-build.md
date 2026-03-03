@@ -1,96 +1,89 @@
 # BestSearch — Multi-Engine Scan System (Full Build)
 
-**Goal:** User submits `{ brand, category, engines }` → system generates prompts → loops engines → calls real APIs → detects mentions/rank → aggregates → returns structured analytics. No mocks.
+**Current flow:** User submits a **query** (e.g. "best veg restaurant in Punjabi Bagh Delhi") and selects engines → system generates query variations → asks each engine for a **ranked list** (JSON) → parses rankings → applies **position weights** → **aggregates** into a per-engine **leaderboard**. No mocks.
 
 ---
 
-## 1. Prompt Generator (`lib/prompts.ts`)
+## Query → List → Score → Aggregate
 
-- `PromptCluster`: `"commercial" | "comparison" | "review"`
-- `generatePrompts(brand, category)` → `{ text, cluster }[]` (10 prompts across clusters)
-
----
-
-## 2. Engine Wrappers (`lib/engines/`)
-
-- **Perplexity** – `POST https://api.perplexity.ai/chat/completions`, model `sonar-medium-online`, `PERPLEXITY_API_KEY`
-- **OpenAI** – `openai.chat.completions.create`, model `gpt-4o-mini`, `OPENAI_API_KEY`
-- **Gemini** – `POST generativelanguage.googleapis.com/.../gemini-pro:generateContent`, `GEMINI_API_KEY`
+1. **Query variations** – `lib/queryGenerator.ts`: `generateSearchQueries(baseQuery)` → 10 variations (e.g. "top 10 …", "most recommended …", "… near me").
+2. **Structured prompt** – `lib/rankingPrompt.ts`: single prompt that instructs the model to return **only** a JSON array `[{ "rank": 1, "name": "…" }, …]`.
+3. **Engines** – `lib/engines/`: Perplexity, OpenAI, Gemini; each called with this prompt per variation.
+4. **Parse** – `lib/parseRanking.ts`: `parseRanking(response)` → array of `{ rank, name }` (handles raw JSON or JSON in markdown blocks).
+5. **Scoring** – `lib/scoring.ts`: position weights (1→10, 2→8, 3→6, 4→5, 5→4, 6→3, 7→2, 8→1). `calculateLeaderboard(allResults)` aggregates and sorts by total score.
+6. **API** – `POST /api/scan`: body `{ query, engines }` → for each engine runs all query variations (in parallel) → parses → builds leaderboard per engine. Timeout per request; failed queries contribute no items.
 
 ---
 
-## 3. Engine Selector (`lib/engines/index.ts`)
+## Scan API
 
-- `runEngine(engine, prompt)` → `Promise<string>` (switch on engine name).
-
----
-
-## 4. Response Analyzer (`lib/analyze.ts`)
-
-- `analyzeResponse(text, brand)` → `{ mentioned, rank }` (case-insensitive brand check, rank = first line index 1-based).
+- **POST** `/api/scan`
+- Body: `{ query: string, engines: string[] }` (e.g. `["perplexity", "openai", "gemini"]`).
+- Response: `{ query, engines: Record<engine, LeaderboardEntry[]> }` where `LeaderboardEntry = { name, score }`.
 
 ---
 
-## 5. Scan API (`app/api/scan/route.ts`)
+## Dashboard
 
-- **POST** body: `{ brand, category, engines: string[] }`
-- Generate prompts → for each engine run prompts **in parallel** (`Promise.all`) → analyze each → per-engine: `mentions`, `mentionRate`, `avgRank`, `score = mentionRate * (1/avgRank) * 100`
-- Response: `{ brand, category, engines: Record<engine, stats>, combinedScore }`
-
----
-
-## 6. Dashboard UI
-
-- Engine multi-select (Perplexity, GPT-4o, Gemini)
-- Brand + Category inputs, Scan button
-- Display: combined score, per-engine scores, optional raw results
+- Single **QUERY** input (e.g. "best veg restaurant in Punjabi Bagh Delhi").
+- Engine multi-select (Perplexity, GPT-4o mini, Gemini).
+- **Leaderboard** section: per engine, a table **Rank | Business | Score**; optional raw JSON in a details block.
 
 ---
 
-## 7. Parallel Execution
+## Position weights (scoring)
 
-- Per engine: `Promise.all(prompts.map(p => runEngine(engine, p.text)))` then map to `analyzeResponse`.
+| Rank | Points |
+|------|--------|
+| 1    | 10     |
+| 2    | 8      |
+| 3    | 6      |
+| 4    | 5      |
+| 5    | 4      |
+| 6    | 3      |
+| 7    | 2      |
+| 8    | 1      |
 
 ---
 
-## 8. Example Output
+## Example output
 
 ```json
 {
-  "brand": "Nike",
-  "category": "Sneakers",
+  "query": "best veg restaurant in Punjabi Bagh Delhi",
   "engines": {
-    "perplexity": { "mentions": 8, "mentionRate": 80, "avgRank": 1.5, "score": 42.1 },
-    "openai": { "mentions": 6, "mentionRate": 60, "avgRank": 2, "score": 35.8 },
-    "gemini": { "mentions": 7, "mentionRate": 70, "avgRank": 1.8, "score": 38.4 }
-  },
-  "combinedScore": 38.76
+    "perplexity": [
+      { "name": "Sagar Ratna", "score": 62 },
+      { "name": "Bikanervala", "score": 48 },
+      { "name": "Haldiram's", "score": 35 }
+    ],
+    "openai": [ … ]
+  }
 }
 ```
 
 ---
 
-## How to Test (without login)
+## How to test (without login)
 
-**From the dashboard**
+1. Open `/dashboard`.
+2. Enter a query (e.g. "best veg restaurant in Punjabi Bagh Delhi").
+3. Select one or more engines (set the corresponding API keys in `.env.local`).
+4. Click **Scan** → leaderboard tables and optional raw JSON are shown.
 
-1. Open `/dashboard` (auth is skipped for testing).
-2. Enter Brand (e.g. Nike), Category (e.g. Sneakers).
-3. Select one or more engines (ensure corresponding API keys are in `.env.local`).
-4. Click Scan → `POST /api/scan` is called → combined score and per-engine breakdown are shown.
-
-**From the API (curl)**
+**curl:**
 
 ```bash
 curl -X POST http://localhost:3000/api/scan \
   -H "Content-Type: application/json" \
-  -d '{"brand":"Nike","category":"Sneakers","engines":["perplexity"]}'
+  -d '{"query":"best veg restaurant in Punjabi Bagh Delhi","engines":["perplexity"]}'
 ```
 
-Only include engines for which you have set the API key; the API returns a 500 with a clear message if a key is missing.
+**Env (per engine):** `PERPLEXITY_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`.
 
-**Required env (per engine):**
+---
 
-- Perplexity: `PERPLEXITY_API_KEY`
-- OpenAI: `OPENAI_API_KEY`
-- Gemini: `GEMINI_API_KEY`
+## Optional (legacy / reference)
+
+- **Brand/category flow** (mention detection): `lib/prompts.ts`, `lib/analyze.ts` — not used by the current scan route; can be re-enabled for a separate endpoint.
+- **Later upgrades:** frequency score, sentiment weighting, citation authority, stability index, cross-engine consensus.
