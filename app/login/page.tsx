@@ -22,6 +22,15 @@ function LoginForm() {
     setLoading(true);
     setMessage(null);
 
+    const supabaseConfigured =
+      !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseConfigured) {
+      router.push("/dashboard");
+      router.refresh();
+      return;
+    }
+
     try {
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
@@ -38,10 +47,13 @@ function LoginForm() {
         router.refresh();
       }
     } catch (err: unknown) {
-      setMessage({
-        type: "error",
-        text: err instanceof Error ? err.message : "Something went wrong.",
-      });
+      const msg =
+        err instanceof Error
+          ? err.message
+          : typeof err === "object" && err && "message" in err
+            ? String((err as { message: unknown }).message)
+            : "Something went wrong.";
+      setMessage({ type: "error", text: msg });
     } finally {
       setLoading(false);
     }

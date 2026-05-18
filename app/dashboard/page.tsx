@@ -1,9 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import type { ScanResponse } from "@/app/api/scan/route";
 import type { GlobalLeaderboardEntry } from "@/lib/globalScoring";
 import type { ConsensusLeaderboardEntry } from "@/lib/consensusEngine";
+import {
+  buildBusinessInsights,
+  findBusinessByQuery,
+  type BusinessInsight,
+} from "@/lib/keywordInsights";
+import {
+  explainRanking,
+  outrankingTips,
+  engineLabel,
+  type Recommendation,
+} from "@/lib/geoRecommendations";
 import {
   BarChart,
   Bar,
@@ -16,6 +27,8 @@ import {
   Line,
   CartesianGrid,
 } from "recharts";
+
+const TARGET_BUSINESS_KEY = "bestsearch.targetBusiness";
 
 const ENGINE_OPTIONS = [
   { value: "perplexity", label: "Perplexity" },
@@ -52,6 +65,22 @@ export default function DashboardPage() {
     limit: number | null;
     remaining: number | null;
   } | null>(null);
+  const [targetBusiness, setTargetBusiness] = useState<string>("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const saved = window.localStorage.getItem(TARGET_BUSINESS_KEY);
+    if (saved) setTargetBusiness(saved);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (targetBusiness) {
+      window.localStorage.setItem(TARGET_BUSINESS_KEY, targetBusiness);
+    } else {
+      window.localStorage.removeItem(TARGET_BUSINESS_KEY);
+    }
+  }, [targetBusiness]);
 
   const refreshQuota = () => {
     fetch("/api/subscription")
@@ -175,6 +204,30 @@ export default function DashboardPage() {
       };
     });
 
+  const insights: BusinessInsight[] = useMemo(() => {
+    if (!result) return [];
+    return buildBusinessInsights({
+      engines: result.engines,
+      global_leaderboard: result.global_leaderboard ?? [],
+      consensus_leaderboard: result.consensus_leaderboard ?? [],
+    });
+  }, [result]);
+
+  const targetInsight: BusinessInsight | null = useMemo(() => {
+    if (!result || !targetBusiness.trim()) return null;
+    return findBusinessByQuery(insights, targetBusiness);
+  }, [insights, targetBusiness, result]);
+
+  const recommendations: Recommendation[] = useMemo(() => {
+    if (!result) return [];
+    const allEngines = Object.keys(result.engines);
+    const leader = insights[0] ?? null;
+    if (targetBusiness.trim() && !targetInsight) {
+      return outrankingTips({ target: { name: targetBusiness } as BusinessInsight, leader, allEngines });
+    }
+    return outrankingTips({ target: targetInsight, leader, allEngines });
+  }, [result, insights, targetInsight, targetBusiness]);
+
   const divergenceData = (() => {
     if (!result?.engines) return [];
     const names = new Set<string>();
@@ -264,6 +317,22 @@ export default function DashboardPage() {
                     </label>
                   ))}
                 </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px]">
+                  YOUR BUSINESS (OPTIONAL)
+                </span>
+                <input
+                  type="text"
+                  placeholder="e.g. Punjabi by Nature"
+                  value={targetBusiness}
+                  onChange={(e) => setTargetBusiness(e.target.value)}
+                  className="h-[44px] w-full max-w-[400px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
+                />
+                <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-1">
+                  Track your own brand to get tailored ranking recommendations.
+                </span>
               </div>
             </div>
 
@@ -392,6 +461,16 @@ export default function DashboardPage() {
                     </ResponsiveContainer>
                   </div>
                 </div>
+              )}
+
+              {insights.length > 0 && (
+                <KeywordIntelligencePanel
+                  insights={insights}
+                  totalEngines={Object.keys(result.engines).length}
+                  targetBusiness={targetBusiness}
+                  targetInsight={targetInsight}
+                  recommendations={recommendations}
+                />
               )}
 
               {result.debug_responses && result.debug_responses.length > 0 && (
@@ -687,6 +766,155 @@ function ConsensusTable({ entries }: { entries: ConsensusLeaderboardEntry[] }) {
           )}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function KeywordIntelligencePanel({
+  insights,
+  totalEngines,
+  targetBusiness,
+  targetInsight,
+  recommendations,
+}: {
+  insights: BusinessInsight[];
+  totalEngines: number;
+  targetBusiness: string;
+  targetInsight: BusinessInsight | null;
+  recommendations: Recommendation[];
+}) {
+  const topFive = insights.slice(0, 5);
+  const targetTrim = targetBusiness.trim();
+  const targetIsMissing = !!targetTrim && !targetInsight;
+
+  return (
+    <div className="mt-10 border-t border-[var(--border)] pt-8">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h3 className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[1px]">
+            Keyword Intelligence
+          </h3>
+          <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-1">
+            Why these businesses rank — and what it takes to rank above them.
+          </p>
+        </div>
+        {targetTrim && (
+          <span className="font-ibm-mono text-[11px] tracking-[1px] px-2 py-1 border border-[var(--border)] text-[var(--muted-foreground)]">
+            TARGET: {targetTrim}
+          </span>
+        )}
+      </div>
+
+      {targetTrim && (
+        <div
+          className={`mt-4 p-4 border ${
+            targetIsMissing
+              ? "border-red-500/40 bg-red-950/10"
+              : "border-[var(--accent)]/40 bg-[var(--accent)]/5"
+          }`}
+        >
+          {targetIsMissing ? (
+            <>
+              <div className="font-grotesk text-[13px] font-bold text-red-400 tracking-[1px]">
+                Not appearing on any engine
+              </div>
+              <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] mt-1">
+                &quot;{targetTrim}&quot; was not mentioned in any of the {totalEngines} engine
+                {totalEngines === 1 ? "" : "s"} for this query. The recommendations below are the
+                fastest path onto the leaderboard.
+              </p>
+            </>
+          ) : targetInsight ? (
+            <>
+              <div className="font-grotesk text-[13px] font-bold text-[var(--foreground)] tracking-[1px]">
+                {targetInsight.name} — your position
+              </div>
+              <ul className="mt-2 space-y-1">
+                {explainRanking(targetInsight, totalEngines).map((r, i) => (
+                  <li
+                    key={i}
+                    className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] leading-relaxed"
+                  >
+                    · {r}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </div>
+      )}
+
+      <div className="mt-6">
+        <h4 className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-3">
+          Why the top {topFive.length} rank where they do
+        </h4>
+        <div className="space-y-3">
+          {topFive.map((b, i) => (
+            <div key={`${b.name}-${i}`} className="p-3 border border-[var(--border)] bg-[#111]">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <span className="font-grotesk text-[13px] font-bold text-[var(--foreground)]">
+                  #{i + 1} · {b.name}
+                </span>
+                <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)]">
+                  {b.engines_present.length}/{totalEngines} engines · {b.total_mentions} mentions
+                </span>
+              </div>
+              <ul className="mt-2 space-y-1">
+                {explainRanking(b, totalEngines).map((r, j) => (
+                  <li
+                    key={j}
+                    className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] leading-relaxed"
+                  >
+                    · {r}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {recommendations.length > 0 && (
+        <div className="mt-8">
+          <h4 className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-3">
+            {targetTrim ? "How to rank above" : "General GEO playbook for this query"}
+          </h4>
+          <div className="space-y-2">
+            {recommendations.map((rec, i) => (
+              <div
+                key={i}
+                className="p-3 border border-[var(--border)] bg-[#111] flex flex-col gap-1"
+              >
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span
+                    className={`font-ibm-mono text-[10px] tracking-[1px] px-2 py-[2px] border ${
+                      rec.priority === "high"
+                        ? "border-[var(--accent)]/60 text-[var(--accent)]"
+                        : rec.priority === "medium"
+                          ? "border-[var(--border)] text-[var(--foreground)]"
+                          : "border-[var(--border)] text-[var(--muted-foreground)]"
+                    }`}
+                  >
+                    {rec.priority.toUpperCase()}
+                  </span>
+                  <span className="font-ibm-mono text-[10px] tracking-[1px] px-2 py-[2px] border border-[var(--border)] text-[var(--muted-foreground)]">
+                    {engineLabel(rec.engine).toUpperCase()}
+                  </span>
+                </div>
+                <div className="font-grotesk text-[13px] text-[var(--foreground)] mt-1">
+                  {rec.action}
+                </div>
+                <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+                  {rec.why}
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="font-ibm-mono text-[10px] text-[var(--muted-foreground)] mt-3">
+            Full engine playbooks are in <code>md/engines.md</code>.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
