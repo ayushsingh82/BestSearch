@@ -1,6 +1,6 @@
 # BestSearch
 
-> **AI Search Visibility & Analytics** — Measure how your brand performs inside AI-generated answers (Perplexity, ChatGPT, and more).
+> **AI Search Visibility & Analytics** — Measure how your brand performs inside AI-generated answers (Perplexity, ChatGPT, Gemini, and more).
 
 ---
 
@@ -13,7 +13,7 @@ BestSearch is an **AI visibility intelligence** platform that answers:
 - **Do competitors** rank higher?
 - **Is our AI visibility** improving over time?
 
-As consumers use Perplexity and ChatGPT instead of Google for research, brands need a new layer beyond SEO. BestSearch provides that.
+As consumers use Perplexity, ChatGPT, and Gemini instead of Google for research, brands need a new layer beyond SEO. BestSearch provides that.
 
 ---
 
@@ -21,12 +21,12 @@ As consumers use Perplexity and ChatGPT instead of Google for research, brands n
 
 Search is shifting: **Google → AI answers.**
 
-Brands today don’t know:
+Brands today don't know:
 
-- If they’re mentioned in AI responses  
-- Where they rank vs competitors  
-- Which sources AI cites  
-- Whether visibility is going up or down  
+- If they're mentioned in AI responses
+- Where they rank vs competitors
+- Which sources AI cites
+- Whether visibility is going up or down
 
 BestSearch solves this with scans, scoring, and a clear dashboard.
 
@@ -36,94 +36,113 @@ BestSearch solves this with scans, scoring, and a clear dashboard.
 
 | Step | What happens |
 |------|-------------------------------|
-| **1. Input** | User enters **Brand** (e.g. Nike) and **Category** (e.g. Sneakers). |
-| **2. Prompts** | BestSearch generates query clusters: commercial (*best sneakers*, *top running shoes 2026*), comparison (*Nike vs Adidas*), review (*Nike review 2026*). |
-| **3. Scan** | For each prompt we query the AI engine (Perplexity first), detect brand mentions, rank, and extract citations. |
-| **4. Score** | We compute **AI Visibility Score™** and related metrics, then store and display them. |
+| **1. Input** | User enters a **query** (e.g. *best veg restaurant in Punjabi Bagh Delhi*). |
+| **2. Expand** | BestSearch generates up to 15 intent-based query variations (commercial, comparison, local, review, list). |
+| **3. Scan** | Each variation is run across the selected AI engines (Perplexity, OpenAI GPT-4o mini, Gemini). |
+| **4. Extract** | Entities are parsed from each response (JSON-first, falling back to numbered/bullet lists). |
+| **5. Score** | We compute per-engine leaderboards plus a **Global** score and a **Consensus** score across engines, then store and display them. |
 
-### Score formula
+### Scoring
 
-```ts
-Visibility Score = (mentions / total_prompts) × (1 / avg_rank) × 100
-```
+Each entity gets a rank weight (rank 1 = 10 pts, rank 10 = 1 pt).
 
-**Additional metrics:** Mention Rate %, Average Rank, Intent Coverage, Share of Voice, Top Cited Domains, Visibility Trend vs previous scans.
+- **Global** = Σ rank_weight + per-engine bonus (Perplexity +2, OpenAI/Gemini +1).
+- **Consensus** = mentions × engines_count × avg(rank_weight) — rewards entities that *every* engine agrees on.
+- **Volatility** = top-3 rank variance across the last 5 scans of the same query → `Stable | Moderate | High volatility`.
 
 ---
 
 ## Dashboard Output
 
-For a scan (e.g. **Nike | Sneakers**), the dashboard shows:
+For a scan, the dashboard shows:
 
-- **AI Visibility Score™**
-- Mention % · Avg Rank · Intent Coverage % · Share of Voice %
-- **Top Cited Sources**
-- Trend vs last scan · **Scan history**
+- **Global**, **Per-engine** (Perplexity / OpenAI / Gemini), and **Consensus** leaderboards (rank · score · mentions · engines).
+- **Trend** chart of top scores across the last 7 scans of the same query.
+- **Engine comparison** bar chart of the top 5 entities by engine.
+- **Volatility** chip on the scan header.
+- **Scan history** table — click any past scan to reload its full leaderboards.
+- **Quota** chip showing remaining free scans this month.
+- **Debug panel** with each query → engine → raw AI response.
 
 ---
 
 ## Tech Stack
 
-- **Next.js 15** (App Router)
-- **Supabase** (Auth + Postgres)
-- **Perplexity API** (AI scanning; more engines later)
-- **Tailwind CSS**
-- **Stripe** (subscriptions)
+- **Next.js 16** (App Router, Turbopack)
+- **Supabase** (Auth + Postgres + RLS)
+- **AI engines**: Perplexity, OpenAI (`gpt-4o-mini`), Gemini (`gemini-1.5-flash`)
+- **Tailwind CSS v4**
+- **Stripe** (subscriptions + webhook)
 - **Recharts** (analytics)
 
 ---
 
-## Database (MVP)
+## Database
 
-**Table: `scans`**
+**Migrations** live in `supabase/migrations/`. Run them in order in the Supabase SQL editor.
 
-| Column | Type |
-|--------|------|
-| id | UUID |
-| user_id | UUID |
-| brand | text |
-| category | text |
-| visibility_score | number |
-| mention_rate | number |
-| avg_rank | number |
-| share_of_voice | number |
-| intent_coverage | number |
-| created_at | timestamp |
+- `001_scans_table.sql` — initial brand/category schema (superseded by 002).
+- `002_query_leaderboard_schema.sql` — current schema: `scans` (query-keyed) + `scan_results` (per-engine leaderboard + raw responses).
+- `003_subscriptions.sql` — `subscriptions` table for Stripe state, RLS read-only for users (webhook writes via service role).
 
----
+Key tables:
 
-## Roadmap
-
-| Phase | Scope |
-|-------|--------|
-| **1 – MVP** | Supabase auth, Perplexity scan engine, visibility scoring, dashboard, Stripe. |
-| **2 – Intelligence** | Multi-engine (ChatGPT, Gemini), authority-weighted scoring, sentiment, competitor tracking. |
-| **3 – Advanced** | Weekly reports, Slack alerts, CSV export, custom prompts, authority gap analysis. |
+| Table | Columns |
+|-------|---------|
+| `scans` | `id`, `user_id`, `query`, `created_at`, `volatility_index`, `stability_label` |
+| `scan_results` | `id`, `scan_id`, `engine`, `leaderboard (jsonb)`, `raw_responses (jsonb)`, `top_score`, `total_entities` |
+| `subscriptions` | `user_id`, `plan`, `status`, `stripe_customer_id`, `stripe_subscription_id`, `current_period_end` |
 
 ---
 
-## Monetization
+## API Routes
 
-- **Starter** — Single AI engine, limited scans  
-- **Pro** — Multi-engine, higher limits  
-- **Enterprise** — Advanced analytics, exports, custom needs  
+| Route | Purpose |
+|-------|---------|
+| `POST /api/scan` | Run a scan. Enforces free-tier quota (3 scans / month) for signed-in users when Stripe is configured. |
+| `GET /api/scan/[id]` | Rebuild and return a stored scan's full `ScanResponse`. |
+| `GET /api/scans` | List the current user's scans (optional `?query=` filter, `?limit=`). |
+| `GET /api/subscription` | Current user's plan + remaining free quota. |
+| `POST /api/stripe/checkout` | Create a Checkout Session. Body: `{ plan: "starter" \| "pro" }`. |
+| `POST /api/stripe/webhook` | Stripe events → upsert `subscriptions` via service-role client. |
+| `GET /auth/callback` | Supabase OAuth/email-confirm callback. |
 
 ---
 
-## Vision
+## Plans & Quotas
 
-BestSearch aims to become the **“Ahrefs for AI Search”**: the default analytics layer for measuring and optimizing brand visibility in AI answers.
+- **Free** — 3 scans / month, single or multi-engine.
+- **Starter / Pro** — unlimited scans, multi-engine. Wired via Stripe Checkout.
+- **Enterprise** — contact sales (mailto link).
+
+Quota enforcement and subscription state degrade gracefully when Stripe / Supabase env vars are missing — the app still runs for local development.
 
 ---
 
 ## Environment Variables
 
+See [`.env.example`](./.env.example). Copy to `.env.local` and fill in.
+
 ```env
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
+# Required
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+
+# Server-only (webhook bypasses RLS to write subscriptions)
+SUPABASE_SERVICE_ROLE_KEY=
+
+# At least one engine
 PERPLEXITY_API_KEY=
+OPENAI_API_KEY=
+GEMINI_API_KEY=
+
+# Optional: Stripe billing
 STRIPE_SECRET_KEY=
-NEXT_PUBLIC_APP_URL=
+STRIPE_WEBHOOK_SECRET=
+STRIPE_PRICE_STARTER=
+STRIPE_PRICE_PRO=
+
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
 ---
@@ -132,10 +151,15 @@ NEXT_PUBLIC_APP_URL=
 
 ```bash
 npm install
+cp .env.example .env.local   # fill in values
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+1. Create a Supabase project, copy URL + anon key into `.env.local`.
+2. Run the SQL files in `supabase/migrations/` in order.
+3. In Supabase Auth → URL Configuration, add `http://localhost:3000/auth/callback` to Redirect URLs.
+4. (Optional) Create products in Stripe, set `STRIPE_PRICE_STARTER` / `STRIPE_PRICE_PRO`, and point a webhook at `http://localhost:3000/api/stripe/webhook` (`stripe listen --forward-to localhost:3000/api/stripe/webhook`).
+5. Open [http://localhost:3000](http://localhost:3000) → sign up → `/dashboard`.
 
 ---
 
@@ -143,10 +167,30 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Area | Status |
 |------|--------|
-| Auth | Planned |
-| Scanner engine | In progress |
-| Dashboard | In progress |
-| Payments | Planned |
+| Supabase auth (login, callback, dashboard gating, navbar logout) | ✅ Done |
+| Multi-engine scanner (Perplexity, OpenAI, Gemini) | ✅ Done |
+| Query expansion + entity extraction | ✅ Done |
+| Global + Consensus scoring, volatility | ✅ Done |
+| Dashboard (run, leaderboards, trend, engine comparison, history) | ✅ Done |
+| Stripe checkout + webhook + quota enforcement | ✅ Done |
+| Authority-weighted scoring, sentiment, competitor tracking | 🔜 Roadmap |
+| Weekly reports, Slack alerts, CSV export | 🔜 Roadmap |
+
+---
+
+## Roadmap
+
+| Phase | Scope |
+|-------|--------|
+| **1 – MVP** *(current)* | Supabase auth, multi-engine scan, scoring, dashboard, Stripe. |
+| **2 – Intelligence** | Authority-weighted scoring, sentiment, competitor tracking, more engines (Claude). |
+| **3 – Advanced** | Weekly reports, Slack alerts, CSV export, custom prompts, authority gap analysis. |
+
+---
+
+## Vision
+
+BestSearch aims to become the **"Ahrefs for AI Search"**: the default analytics layer for measuring and optimizing brand visibility in AI answers.
 
 ---
 
