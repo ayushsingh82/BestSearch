@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import type { ScanResponse } from "@/app/api/scan/route";
-import type { LeaderboardEntry } from "@/lib/scoring";
-import type { ConsensusEntry } from "@/lib/consensus";
+import type { GlobalLeaderboardEntry } from "@/lib/globalScoring";
+import type { ConsensusLeaderboardEntry } from "@/lib/consensusEngine";
 import {
   BarChart,
   Bar,
@@ -40,8 +40,39 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResponse | null>(null);
-  const [activeTab, setActiveTab] = useState<TabId>("perplexity");
+  const [activeTab, setActiveTab] = useState<TabId>("global");
   const [trendData, setTrendData] = useState<ScanListItem[]>([]);
+  const [history, setHistory] = useState<ScanListItem[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [loadingScanId, setLoadingScanId] = useState<string | null>(null);
+  const [quota, setQuota] = useState<{
+    plan: string;
+    active: boolean;
+    used: number;
+    limit: number | null;
+    remaining: number | null;
+  } | null>(null);
+
+  const refreshQuota = () => {
+    fetch("/api/subscription")
+      .then((r) => r.json())
+      .then((q) => setQuota(q))
+      .catch(() => setQuota(null));
+  };
+
+  const refreshHistory = () => {
+    setHistoryLoading(true);
+    fetch(`/api/scans?limit=20`)
+      .then((r) => r.json())
+      .then((data: { scans: ScanListItem[] }) => setHistory(data.scans ?? []))
+      .catch(() => setHistory([]))
+      .finally(() => setHistoryLoading(false));
+  };
+
+  useEffect(() => {
+    refreshHistory();
+    refreshQuota();
+  }, []);
 
   useEffect(() => {
     if (!result?.query) return;
@@ -50,6 +81,28 @@ export default function DashboardPage() {
       .then((data: { scans: ScanListItem[] }) => setTrendData(data.scans ?? []))
       .catch(() => setTrendData([]));
   }, [result?.query]);
+
+  const loadScan = async (id: string) => {
+    setLoadingScanId(id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/scan/${id}`);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to load scan");
+        return;
+      }
+      setResult(data as ScanResponse);
+      setActiveTab("global");
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Request failed");
+    } finally {
+      setLoadingScanId(null);
+    }
+  };
 
   const toggleEngine = (engine: string) => {
     setSelectedEngines((prev) =>
@@ -86,8 +139,9 @@ export default function DashboardPage() {
         return;
       }
       setResult(data as ScanResponse);
-      const engineIds = Object.keys(data.engines ?? {});
-      if (engineIds.length) setActiveTab(engineIds[0]);
+      setActiveTab("global");
+      refreshHistory();
+      refreshQuota();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Request failed");
     } finally {
@@ -97,6 +151,7 @@ export default function DashboardPage() {
 
   const tabs: { id: TabId; label: string }[] = result
     ? [
+        { id: "global", label: "Global" },
         ...Object.keys(result.engines).map((id) => ({
           id,
           label: ENGINE_OPTIONS.find((o) => o.value === id)?.label ?? id,
@@ -145,16 +200,28 @@ export default function DashboardPage() {
               Dashboard
             </h1>
             <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] mt-1">
-              Query → leaderboard → consensus, volatility, trend
+              Query → variations → engines → entities → global & consensus leaderboard
             </p>
           </div>
 
           <div className="border border-[var(--border)] p-8 bg-[#0D0D0D]">
-            <h2 className="font-grotesk text-[18px] font-bold text-[var(--foreground)] tracking-[1px]">
-              Run a scan
-            </h2>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h2 className="font-grotesk text-[18px] font-bold text-[var(--foreground)] tracking-[1px]">
+                Run a scan
+              </h2>
+              {quota && (
+                <span
+                  className="font-ibm-mono text-[11px] tracking-[1px] px-2 py-1 border border-[var(--border)] text-[var(--muted-foreground)]"
+                  title="Free plan: 3 scans / month. Upgrade for unlimited."
+                >
+                  {quota.remaining == null
+                    ? `${quota.plan.toUpperCase()} · unlimited`
+                    : `FREE · ${quota.remaining} / ${quota.limit} scans left`}
+                </span>
+              )}
+            </div>
             <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] mt-2 max-w-[560px]">
-              Enter a search query. We run variations, get ranked lists from each engine, aggregate into a leaderboard and consensus, and persist full data.
+              Enter a search query. We expand into intent-based variations, run each across selected engines, extract entities, then aggregate into global and consensus leaderboards.
             </p>
 
             <div className="mt-6 flex flex-col gap-4">
@@ -218,9 +285,12 @@ export default function DashboardPage() {
                     {result.query}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
                   <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)]">
-                    Combined: <strong className="text-[var(--accent)]">{result.combinedScore}</strong>
+                    Queries run: <strong className="text-[var(--foreground)]">{result.total_queries_run}</strong>
+                  </span>
+                  <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)]">
+                    Responses: <strong className="text-[var(--foreground)]">{result.total_responses}</strong>
                   </span>
                   {result.volatility && (
                     <span
@@ -232,6 +302,12 @@ export default function DashboardPage() {
                   )}
                 </div>
               </div>
+
+              {result.query_variations_used?.length > 0 && (
+                <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-2">
+                  Query variations used: {result.query_variations_used.join(" · ")}
+                </p>
+              )}
 
               {tabs.length > 0 && (
                 <div className="flex gap-1 mt-6 border-b border-[var(--border)]">
@@ -253,14 +329,14 @@ export default function DashboardPage() {
               )}
 
               <div className="mt-6">
-                {activeTab === "consensus" && result.consensus && (
-                  <ConsensusTable entries={result.consensus} />
+                {activeTab === "global" && result.global_leaderboard && (
+                  <GlobalLeaderboardTable entries={result.global_leaderboard} />
                 )}
-                {activeTab !== "consensus" && result.engines[activeTab] && (
-                  <LeaderboardTable
-                    engine={activeTab}
-                    entries={result.engines[activeTab]}
-                  />
+                {activeTab === "consensus" && result.consensus_leaderboard && (
+                  <ConsensusTable entries={result.consensus_leaderboard} />
+                )}
+                {activeTab !== "global" && activeTab !== "consensus" && result.engines[activeTab] && (
+                  <LeaderboardTable entries={result.engines[activeTab]} />
                 )}
               </div>
 
@@ -289,7 +365,7 @@ export default function DashboardPage() {
               {divergenceData.length > 0 && (
                 <div className="mt-8">
                   <h3 className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-3">
-                    Engine divergence (top 5)
+                    Engine comparison (top 5)
                   </h3>
                   <div className="h-[220px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
@@ -318,24 +394,130 @@ export default function DashboardPage() {
                 </div>
               )}
 
+              {result.debug_responses && result.debug_responses.length > 0 && (
+                <details className="mt-6">
+                  <summary className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] cursor-pointer">
+                    Debug: Query → Engine → Raw AI Response
+                  </summary>
+                  <div className="mt-2 space-y-4 max-h-[400px] overflow-y-auto">
+                    {result.debug_responses.map((r, i) => (
+                      <div
+                        key={i}
+                        className="p-3 bg-[#111] border border-[var(--border)] rounded font-ibm-mono text-[11px]"
+                      >
+                        <div className="text-[var(--accent)]">
+                          {r.query} → {r.engine}
+                        </div>
+                        <pre className="mt-2 text-[var(--muted-foreground)] whitespace-pre-wrap break-words">
+                          {r.ai_response || "(empty)"}
+                        </pre>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+
               <details className="mt-6">
                 <summary className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] cursor-pointer">
                   Raw JSON
                 </summary>
-                <pre className="mt-2 p-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[11px] text-[var(--muted-foreground)] overflow-x-auto rounded">
-                  {JSON.stringify(result, null, 2)}
+                <pre className="mt-2 p-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[11px] text-[var(--muted-foreground)] overflow-x-auto rounded max-h-[300px] overflow-y-auto">
+                  {JSON.stringify(
+                    {
+                      ...result,
+                      debug_responses: result.debug_responses?.length
+                        ? `[${result.debug_responses.length} raw responses - see Debug panel above]`
+                        : undefined,
+                    },
+                    null,
+                    2
+                  )}
                 </pre>
               </details>
             </div>
           )}
 
-          <div className="border border-[var(--border)] p-6">
-            <h2 className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[1px]">
-              Scan history
-            </h2>
-            <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-2">
-              Scans are stored in Supabase (scans + scan_results). Use GET /api/scans for list and trend.
+          <div className="border border-[var(--border)] p-6 bg-[#0D0D0D]">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <h2 className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[1px]">
+                Scan history
+              </h2>
+              <button
+                type="button"
+                onClick={refreshHistory}
+                disabled={historyLoading}
+                className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] hover:text-[var(--foreground)] disabled:opacity-50"
+              >
+                {historyLoading ? "Loading…" : "Refresh"}
+              </button>
+            </div>
+            <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-1">
+              {history.length === 0 && !historyLoading
+                ? "No past scans yet. Run one above to start building a history."
+                : "Click a row to reload its leaderboard."}
             </p>
+
+            {history.length > 0 && (
+              <div className="mt-4 border border-[var(--border)] overflow-hidden rounded">
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr className="bg-[#111] border-b border-[var(--border)]">
+                      <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+                        Date
+                      </th>
+                      <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+                        Query
+                      </th>
+                      <th className="text-right font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+                        Top score
+                      </th>
+                      <th className="text-right font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+                        Volatility
+                      </th>
+                      <th className="px-4 py-3" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.map((s) => {
+                      const scores = Object.values(s.top_scores ?? {}).filter((n) => n != null);
+                      const top = scores.length ? Math.max(...scores) : null;
+                      const isLoadingRow = loadingScanId === s.id;
+                      return (
+                        <tr
+                          key={s.id}
+                          onClick={() => !isLoadingRow && loadScan(s.id)}
+                          className="border-b border-[var(--border)] last:border-b-0 cursor-pointer hover:bg-[#141414] transition-colors"
+                        >
+                          <td className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-3 whitespace-nowrap">
+                            {new Date(s.created_at).toLocaleDateString(undefined, {
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </td>
+                          <td className="font-grotesk text-[13px] text-[var(--foreground)] px-4 py-3">
+                            {s.query}
+                          </td>
+                          <td className="font-ibm-mono text-[12px] text-[var(--accent)] px-4 py-3 text-right">
+                            {top != null ? top : "—"}
+                          </td>
+                          <td className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-3 text-right">
+                            {s.stability_label ?? "—"}
+                            {s.volatility_index != null && (
+                              <span className="ml-1 opacity-70">({s.volatility_index})</span>
+                            )}
+                          </td>
+                          <td className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] px-4 py-3 text-right">
+                            {isLoadingRow ? "Loading…" : "View →"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -343,11 +525,70 @@ export default function DashboardPage() {
   );
 }
 
+function GlobalLeaderboardTable({ entries }: { entries: GlobalLeaderboardEntry[] }) {
+  return (
+    <div className="border border-[var(--border)] overflow-hidden rounded">
+      <table className="w-full border-collapse">
+        <thead>
+          <tr className="bg-[#111] border-b border-[var(--border)]">
+            <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Rank
+            </th>
+            <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Business
+            </th>
+            <th className="text-right font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Score
+            </th>
+            <th className="text-right font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Mentions
+            </th>
+            <th className="text-right font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
+              Engines
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.length === 0 ? (
+            <tr>
+              <td colSpan={5} className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-6 text-center">
+                No results
+              </td>
+            </tr>
+          ) : (
+            entries.map((entry, i) => (
+              <tr
+                key={`${entry.name}-${i}`}
+                className="border-b border-[var(--border)] last:border-b-0"
+              >
+                <td className="font-ibm-mono text-[12px] text-[var(--foreground)] px-4 py-3">
+                  {i + 1}
+                </td>
+                <td className="font-grotesk text-[14px] text-[var(--foreground)] px-4 py-3">
+                  {entry.name}
+                </td>
+                <td className="font-ibm-mono text-[12px] text-[var(--accent)] px-4 py-3 text-right">
+                  {entry.score}
+                </td>
+                <td className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-3 text-right">
+                  {entry.mentions}
+                </td>
+                <td className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-3 text-right">
+                  {entry.engines}
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function LeaderboardTable({
   entries,
 }: {
-  engine: string;
-  entries: LeaderboardEntry[];
+  entries: { name: string; score: number }[];
 }) {
   return (
     <div className="border border-[var(--border)] overflow-hidden rounded">
@@ -396,7 +637,7 @@ function LeaderboardTable({
   );
 }
 
-function ConsensusTable({ entries }: { entries: ConsensusEntry[] }) {
+function ConsensusTable({ entries }: { entries: ConsensusLeaderboardEntry[] }) {
   return (
     <div className="border border-[var(--border)] overflow-hidden rounded">
       <table className="w-full border-collapse">
