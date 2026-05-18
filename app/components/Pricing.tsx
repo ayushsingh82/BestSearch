@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import SectionHeader from "./SectionHeader";
 
 interface PricingCardProps {
@@ -18,6 +21,9 @@ interface PricingCardProps {
   tierBorderColor?: string;
   features: { label: string; included: boolean }[];
   accentColor?: string;
+  onClick?: () => void;
+  loading?: boolean;
+  disabled?: boolean;
 }
 
 function PricingCard({
@@ -38,6 +44,9 @@ function PricingCard({
   tierBorderColor = "var(--border)",
   features,
   accentColor = "var(--muted-foreground)",
+  onClick,
+  loading,
+  disabled,
 }: PricingCardProps) {
   return (
     <div
@@ -85,11 +94,14 @@ function PricingCard({
       </div>
 
       <button
-        className="flex items-center justify-center w-full h-[48px] mt-auto"
+        type="button"
+        onClick={onClick}
+        disabled={loading || disabled}
+        className="flex items-center justify-center w-full h-[48px] mt-auto disabled:opacity-60 disabled:cursor-not-allowed"
         style={{ backgroundColor: btnBg, border: `2px solid ${btnBorderColor}` }}
       >
         <span className="font-ibm-mono text-[12px] tracking-[2px]" style={{ color: btnLabelColor }}>
-          {btnLabel}
+          {loading ? "…" : btnLabel}
         </span>
       </button>
     </div>
@@ -130,12 +142,47 @@ const SYSTEM_FEATURES = [
 ];
 
 export default function Pricing() {
+  const [loadingPlan, setLoadingPlan] = useState<"starter" | "pro" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const startCheckout = async (plan: "starter" | "pro") => {
+    setError(null);
+    setLoadingPlan(plan);
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json();
+      if (res.status === 401) {
+        window.location.href = "/login?next=/dashboard";
+        return;
+      }
+      if (!res.ok || !data.url) {
+        setError(data.error ?? "Checkout failed");
+        return;
+      }
+      window.location.href = data.url;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Checkout failed");
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
   return (
     <section id="pricing" className="flex flex-col w-full bg-[#080808] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
       <SectionHeader
         label="[09] // PRICING"
         title={"FROM €89/MONTH.\n7-DAY FREE TRIAL."}
       />
+
+      {error && (
+        <p className="font-ibm-mono text-[12px] text-red-400 tracking-[1px] text-center">
+          {error}
+        </p>
+      )}
 
       <div className="flex flex-col md:flex-row w-full gap-[2px]">
         <PricingCard
@@ -145,6 +192,8 @@ export default function Pricing() {
           btnLabel="Get Started →"
           features={BUILDER_FEATURES}
           accentColor="var(--foreground)"
+          onClick={() => startCheckout("starter")}
+          loading={loadingPlan === "starter"}
         />
         <PricingCard
           tier="MOST POPULAR"
@@ -164,6 +213,8 @@ export default function Pricing() {
           btnBorderColor="transparent"
           features={ARCHITECT_FEATURES}
           accentColor="var(--accent)"
+          onClick={() => startCheckout("pro")}
+          loading={loadingPlan === "pro"}
         />
         <PricingCard
           tier="ENTERPRISE"
@@ -176,6 +227,9 @@ export default function Pricing() {
           btnBorderColor="var(--accent)"
           features={SYSTEM_FEATURES}
           accentColor="var(--accent)"
+          onClick={() => {
+            window.location.href = "mailto:sales@bestsearch.ai?subject=Enterprise%20plan";
+          }}
         />
       </div>
     </section>

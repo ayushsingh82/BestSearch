@@ -1,29 +1,57 @@
-import { generateSearchQueries } from "@/lib/queryGenerator";
-import { runEngine, type EngineName } from "@/lib/engines";
-import { parseRanking } from "@/lib/parseRanking";
-import { calculateLeaderboard, type LeaderboardEntry } from "@/lib/scoring";
-import { buildRankingPrompt } from "@/lib/rankingPrompt";
-import { calculateConsensus, type ConsensusEntry } from "@/lib/consensus";
-import type { RankItem } from "@/lib/parseRanking";
+import { runScan } from "@/lib/scanExecutor";
+import { extractEntities } from "@/lib/entityExtractor";
+import { calculateGlobalScore, type GlobalLeaderboardEntry } from "@/lib/globalScoring";
+import {
+  calculateConsensusLeaderboard,
+  type ConsensusLeaderboardEntry,
+} from "@/lib/consensusEngine";
+const RANK_WEIGHTS: Record<number, number> = {
+  1: 10,
+  2: 9,
+  3: 8,
+  4: 7,
+  5: 6,
+  6: 5,
+  7: 4,
+  8: 3,
+  9: 2,
+  10: 1,
+};
 
 export type ScanResponse = {
   scan_id?: string;
   query: string;
-  engines: Record<string, LeaderboardEntry[]>;
-  consensus: ConsensusEntry[];
-  combinedScore: number;
+  engines: Record<string, { name: string; score: number }[]>;
+  global_leaderboard: GlobalLeaderboardEntry[];
+  consensus_leaderboard: ConsensusLeaderboardEntry[];
+  query_variations_used: string[];
+  total_queries_run: number;
+  total_responses: number;
+  debug_responses?: { query: string; engine: string; ai_response: string }[];
   volatility?: { volatility_index: number; stability_label: string };
 };
 
-const QUERY_TIMEOUT_MS = 55_000;
-
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
-  return Promise.race([
-    promise,
-    new Promise<T>((_, reject) =>
-      setTimeout(() => reject(new Error("Request timeout")), ms)
-    ),
-  ]);
+function buildPerEngineLeaderboards(
+  responses: { engine: string; ai_response: string }[]
+): Record<string, { name: string; score: number }[]> {
+  const byEngine: Record<string, { name: string; score: number }[]> = {};
+  for (const r of responses) {
+    const entities = extractEntities(r.ai_response);
+    if (!byEngine[r.engine]) byEngine[r.engine] = [];
+    for (const e of entities) {
+      const weight = RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0;
+      const key = e.name.trim().toLowerCase();
+      const existing = byEngine[r.engine].find(
+        (x) => x.name.toLowerCase() === key
+      );
+      if (existing) existing.score += weight;
+      else byEngine[r.engine].push({ name: e.name.trim(), score: weight });
+    }
+  }
+  for (const engine of Object.keys(byEngine)) {
+    byEngine[engine].sort((a, b) => b.score - a.score);
+  }
+  return byEngine;
 }
 
 export async function POST(req: Request) {
@@ -45,54 +73,45 @@ export async function POST(req: Request) {
       );
     }
 
-    const queries = generateSearchQueries(q);
-    const results: Record<string, LeaderboardEntry[]> = {};
-    const rawByEngine: Record<string, string[]> = {};
-
-    for (const engine of engines as EngineName[]) {
-      const allResults: RankItem[][] = [];
-      const rawResponses: string[] = [];
-
-      const runOne = async (
-        singleQuery: string
-      ): Promise<{ ranking: RankItem[]; raw: string }> => {
-        const prompt = buildRankingPrompt(singleQuery);
-        const raw = await withTimeout(
-          runEngine(engine, prompt),
-          QUERY_TIMEOUT_MS
-        );
-        const ranking = parseRanking(raw);
-        return { ranking, raw };
-      };
-
-      const queryResults = await Promise.all(
-        queries.map((singleQuery) =>
-          runOne(singleQuery).catch(() => ({
-            ranking: [] as RankItem[],
-            raw: "",
-          }))
-        )
-      );
-
-      for (const { ranking, raw } of queryResults) {
-        allResults.push(ranking);
-        rawResponses.push(raw);
+    const supabaseUrlPre = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKeyPre = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (supabaseUrlPre && supabaseKeyPre) {
+      const { createClient } = await import("@/lib/supabase/server");
+      const supabasePre = await createClient();
+      const {
+        data: { user: userPre },
+      } = await supabasePre.auth.getUser();
+      if (userPre) {
+        const { getQuotaStatus } = await import("@/lib/quota");
+        const quota = await getQuotaStatus(supabasePre, userPre.id);
+        if (quota.remaining != null && quota.remaining <= 0) {
+          return Response.json(
+            {
+              error: `Free plan limit reached (${quota.limit} scans/month). Upgrade to continue.`,
+              quota,
+            },
+            { status: 402 }
+          );
+        }
       }
-
-      results[engine] = calculateLeaderboard(allResults);
-      rawByEngine[engine] = rawResponses;
     }
 
-    const consensus = calculateConsensus(results, engines.length);
-    const topScores = Object.values(results)
-      .map((entries) => entries[0]?.score ?? 0)
-      .filter((s) => s > 0);
-    const combinedScore =
-      topScores.length > 0
-        ? Number(
-            (topScores.reduce((a, b) => a + b, 0) / topScores.length).toFixed(2)
-          )
-        : 0;
+    const responses = await runScan({ query: q, engines });
+    const resultsForScoring = responses.map((r) => ({
+      engine: r.engine,
+      entities: extractEntities(r.ai_response),
+    }));
+
+    const global_leaderboard = calculateGlobalScore(resultsForScoring);
+    const consensus_leaderboard =
+      calculateConsensusLeaderboard(resultsForScoring);
+    const query_variations_used = [
+      ...new Set(responses.map((r) => r.query)),
+    ].slice(0, 12);
+    const total_queries_run = query_variations_used.length;
+    const total_responses = responses.length;
+
+    const enginesLeaderboards = buildPerEngineLeaderboards(responses);
 
     let scanId: string | undefined;
     let volatility: ScanResponse["volatility"];
@@ -117,14 +136,16 @@ export async function POST(req: Request) {
           .single();
 
         if (!scanErr && scanRow?.id) {
-          scanId = scanRow.id;
-
+          const newScanId: string = scanRow.id;
+          scanId = newScanId;
           for (const engine of engines as string[]) {
-            const leaderboard = results[engine] ?? [];
-            const rawResponses = rawByEngine[engine] ?? [];
+            const leaderboard = enginesLeaderboards[engine] ?? [];
+            const rawResponses = responses
+              .filter((r) => r.engine === engine)
+              .map((r) => r.ai_response);
             const topScore = leaderboard[0]?.score ?? null;
             await supabase.from("scan_results").insert({
-              scan_id: scanId,
+              scan_id: newScanId,
               engine,
               leaderboard: leaderboard as unknown as Record<string, unknown>[],
               raw_responses: rawResponses,
@@ -132,11 +153,10 @@ export async function POST(req: Request) {
               total_entities: leaderboard.length,
             });
           }
-
           const { computeAndUpdateVolatility } = await import(
             "@/lib/volatility"
           );
-          const vol = await computeAndUpdateVolatility(supabase, scanId, q);
+          const vol = await computeAndUpdateVolatility(supabase, newScanId, q);
           if (vol) {
             await supabase
               .from("scans")
@@ -149,16 +169,24 @@ export async function POST(req: Request) {
           }
         }
       } catch {
-        // Persistence optional; response still returned
+        // Persistence optional
       }
     }
 
     const response: ScanResponse = {
       ...(scanId && { scan_id: scanId }),
       query: q,
-      engines: results,
-      consensus,
-      combinedScore,
+      engines: enginesLeaderboards,
+      global_leaderboard,
+      consensus_leaderboard,
+      query_variations_used,
+      total_queries_run,
+      total_responses,
+      debug_responses: responses.map((r) => ({
+        query: r.query,
+        engine: r.engine,
+        ai_response: r.ai_response,
+      })),
       ...(volatility && { volatility }),
     };
 
