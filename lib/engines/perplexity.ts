@@ -1,6 +1,7 @@
 import axios from "axios";
+import type { EngineResult } from "./index";
 
-export async function runPerplexity(prompt: string): Promise<string> {
+export async function runPerplexity(prompt: string): Promise<EngineResult> {
   const key = process.env.PERPLEXITY_API_KEY;
   if (!key) throw new Error("PERPLEXITY_API_KEY is not set");
 
@@ -20,5 +21,12 @@ export async function runPerplexity(prompt: string): Promise<string> {
   );
 
   const content = res.data?.choices?.[0]?.message?.content;
-  return typeof content === "string" ? content : "";
+  const citations: string[] = Array.isArray(res.data?.citations)
+    ? res.data.citations.filter((c: unknown) => typeof c === "string")
+    : [];
+
+  return {
+    content: typeof content === "string" ? content : "",
+    citations,
+  };
 }

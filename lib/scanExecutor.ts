@@ -6,6 +6,7 @@ export type ScanResponseItem = {
   query: string;
   engine: string;
   ai_response: string;
+  citations: string[];
   timestamp: string;
 };
 
@@ -36,14 +37,15 @@ export async function runScan(params: {
     const prompt = buildRankingPrompt(q);
     for (const engine of engines as EngineName[]) {
       try {
-        const ai_response = await withTimeout(
+        const engineResult = await withTimeout(
           runEngine(engine, prompt),
           QUERY_TIMEOUT_MS
         );
         results.push({
           query: q,
           engine,
-          ai_response: typeof ai_response === "string" ? ai_response : "",
+          ai_response: engineResult.content,
+          citations: engineResult.citations,
           timestamp: new Date().toISOString(),
         });
       } catch {
@@ -51,6 +53,7 @@ export async function runScan(params: {
           query: q,
           engine,
           ai_response: "",
+          citations: [],
           timestamp: new Date().toISOString(),
         });
       }
