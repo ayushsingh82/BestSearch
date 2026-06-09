@@ -18,7 +18,13 @@ export type BusinessInsight = {
 };
 
 function normalize(name: string): string {
-  return name.toLowerCase().replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
+  return name
+    .toLowerCase()
+    .replace(/^the\s+/, "")          // "The X" → "X"
+    .replace(/\s+(llc|inc|ltd|co|corp|restaurant|bar|cafe|grill|kitchen|eatery|bistro|diner)\.?$/i, "") // strip common suffixes
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function buildBusinessInsights(args: {
