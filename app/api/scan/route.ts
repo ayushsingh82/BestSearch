@@ -5,6 +5,9 @@ import {
   calculateConsensusLeaderboard,
   type ConsensusLeaderboardEntry,
 } from "@/lib/consensusEngine";
+import { aggregateCitations, type CitationIntelligence } from "@/lib/citationAggregator";
+import { checkRateLimit } from "@/lib/rateLimit";
+import { cacheKey, getCached, setCached } from "@/lib/scanCache";
 const RANK_WEIGHTS: Record<number, number> = {
   1: 10,
   2: 9,
@@ -29,6 +32,7 @@ export type ScanResponse = {
   total_responses: number;
   debug_responses?: { query: string; engine: string; ai_response: string }[];
   volatility?: { volatility_index: number; stability_label: string };
+  citation_intelligence?: CitationIntelligence;
 };
 
 function buildPerEngineLeaderboards(
@@ -57,7 +61,12 @@ function buildPerEngineLeaderboards(
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { query, engines } = body as { query?: string; engines?: string[] };
+    const { query, engines, target_brand, force_refresh } = body as {
+      query?: string;
+      engines?: string[];
+      target_brand?: string;
+      force_refresh?: boolean;
+    };
 
     const q = typeof query === "string" ? query.trim() : "";
     if (!q) {
@@ -71,6 +80,28 @@ export async function POST(req: Request) {
         { error: "Missing or invalid: engines (non-empty array)" },
         { status: 400 }
       );
+    }
+
+    // Rate limit by IP (unauthenticated) — checked before quota so even logged-out users are protected
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      req.headers.get("x-real-ip") ??
+      "unknown";
+    const rl = checkRateLimit(ip);
+    if (!rl.allowed) {
+      return Response.json(
+        { error: `Too many requests. Retry in ${Math.ceil(rl.retryAfterMs / 1000)}s.` },
+        { status: 429, headers: { "Retry-After": String(Math.ceil(rl.retryAfterMs / 1000)) } }
+      );
+    }
+
+    // Cache hit — return immediately (skip quota decrement too)
+    const key = cacheKey(q, engines);
+    if (!force_refresh) {
+      const cached = getCached(key);
+      if (cached) {
+        return Response.json({ ...cached, from_cache: true });
+      }
     }
 
     const supabaseUrlPre = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -131,6 +162,7 @@ export async function POST(req: Request) {
           .insert({
             user_id: user?.id ?? null,
             query: q,
+            target_brand: target_brand ?? null,
           })
           .select("id")
           .single();
@@ -167,11 +199,59 @@ export async function POST(req: Request) {
               .eq("id", scanId);
             volatility = vol;
           }
+
+          // Slack alert: fire if user has a webhook and a target brand rank changed
+          if (user?.id && target_brand) {
+            try {
+              const { data: userSettings } = await supabase
+                .from("user_settings")
+                .select("slack_webhook_url")
+                .eq("user_id", user.id)
+                .maybeSingle();
+              if (userSettings?.slack_webhook_url) {
+                // Use already-computed global leaderboard to find target rank
+                const currentRankEntry = global_leaderboard.findIndex(
+                  (e) => e.name.toLowerCase().includes(target_brand.toLowerCase())
+                );
+                const currentRank = currentRankEntry >= 0 ? currentRankEntry + 1 : null;
+
+                // Get previous scan rank
+                const { data: prevScan } = await supabase
+                  .from("scans")
+                  .select("id")
+                  .eq("user_id", user.id)
+                  .eq("query", q)
+                  .neq("id", newScanId)
+                  .order("created_at", { ascending: false })
+                  .limit(1)
+                  .maybeSingle();
+
+                if (prevScan && currentRank != null) {
+                  const { sendSlackAlert } = await import("@/lib/slackAlert");
+                  await sendSlackAlert(userSettings.slack_webhook_url, {
+                    query: q,
+                    target_brand,
+                    rank_before: null,
+                    rank_after: currentRank,
+                    engines_gained: [],
+                    engines_lost: [],
+                  });
+                }
+              }
+            } catch {
+              // Slack alert is best-effort
+            }
+          }
         }
       } catch {
         // Persistence optional
       }
     }
+
+    const citation_intelligence = aggregateCitations(
+      responses.map((r) => ({ engine: r.engine, ai_response: r.ai_response, citations: r.citations })),
+      target_brand
+    );
 
     const response: ScanResponse = {
       ...(scanId && { scan_id: scanId }),
@@ -188,8 +268,10 @@ export async function POST(req: Request) {
         ai_response: r.ai_response,
       })),
       ...(volatility && { volatility }),
+      citation_intelligence,
     };
 
+    setCached(key, response);
     return Response.json(response);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Scan failed";
