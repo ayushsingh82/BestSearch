@@ -13,6 +13,7 @@ const ENGINE_LABEL: Record<string, string> = {
   perplexity: "Perplexity",
   openai: "GPT-4o mini",
   gemini: "Gemini",
+  claude: "Claude",
 };
 
 export function engineLabel(id: string): string {
@@ -124,6 +125,24 @@ const ENGINE_LEVERS: Record<string, { action: string; why: string }[]> = {
     {
       action: "Win Google's local pack (the 3-pack 'near me' results) for the query.",
       why: "Local pack data feeds the same grounding signal Gemini uses.",
+    },
+  ],
+  claude: [
+    {
+      action: "Get mentioned in authoritative long-form content and comparison articles.",
+      why: "Claude's training data skews toward curated, high-quality web content. Listicles and comparison pages on high-DA sites are the primary source.",
+    },
+    {
+      action: "Create or expand a Wikipedia article with clearly structured sections.",
+      why: "Wikipedia is heavily represented in Claude's training corpus — a well-structured article is one of the strongest single levers.",
+    },
+    {
+      action: "Build an 'About' or brand page with rich factual content (founding story, product details, awards).",
+      why: "Claude learns entity facts from structured, factual web pages. Dense brand pages aid entity recognition.",
+    },
+    {
+      action: "Earn mentions across diverse high-quality sources over time (not a single burst).",
+      why: "Claude consolidates repeated, consistent signals. A single press hit matters less than sustained cross-source coverage.",
     },
   ],
 };
