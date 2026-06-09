@@ -53,9 +53,9 @@ This is the differentiator. Analytics on its own is commodity — recommendation
 
 | Gap | Why it matters |
 |-----|----------------|
-| TODO — Save target business per user in Supabase, not localStorage | So the brand persists across devices and powers cross‑scan reports. |
-| TODO — "Why am I missing?" deep dive when target isn't in any leaderboard | The most painful question for buyers; right now we just say "not found". |
-| TODO — Pull actual cited URLs from Perplexity response (it returns them) and surface "who's citing your competitors" | Highest‑leverage GEO action: get listed in those same URLs. |
+| DONE — Save target business per user in Supabase, not localStorage | `app/api/settings/route.ts` + migration `004`. Loads from Supabase on mount, debounced write on change, localStorage fallback. |
+| DONE — "Why am I missing?" deep dive when target isn't in any leaderboard | `lib/missingDiagnosis.ts` + `WhyMissingPanel` in dashboard. Per-engine root causes, leader comparison, priority action plan sorted by impact/effort. |
+| DONE — Pull actual cited URLs from Perplexity response and surface "who's citing your competitors" | `lib/citationAggregator.ts` + `CitationIntelligencePanel`. Top cited domains, gap domains (competitors cited but not you), per-brand citation breakdown. `perplexity.ts` now returns `{ content, citations[] }`. |
 | TODO — Sentiment / context of mentions, not just rank | Being mentioned as "avoid" hurts. Today we count it as a win. |
 
 ---
@@ -70,8 +70,8 @@ Recommendations alone aren't enough — we want to charge for execution.
 | TODO — Wikidata / Wikipedia setup service | Strongest single lever for GPT + Gemini. |
 | TODO — Schema.org markup audit + generated snippets | Concrete deliverable, easy to package. |
 | TODO — Reddit / forum presence playbook | Highest Perplexity ROI. |
-| TODO — Tracked recommendations: "did rank improve after action X?" | Closes the loop, proves the product. |
-| TODO — Weekly digest email with rank changes + new opportunities | Retention. |
+| DONE — Tracked recommendations: "did rank improve after action X?" | `app/api/actions/`, migration `005_tracked_actions.sql`, `RecommendationList` component with "Mark done" toggle per rec. |
+| DONE — Weekly digest email with rank changes + new opportunities | `app/api/digest/route.ts` using Resend. Requires `RESEND_API_KEY` + `RESEND_FROM_EMAIL`. Call via cron (Vercel Cron or GitHub Actions). |
 
 ---
 
@@ -79,7 +79,7 @@ Recommendations alone aren't enough — we want to charge for execution.
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| TODO — Add Claude (Anthropic) as a 4th engine | More signal, fills the parametric‑memory + browse split. |
+| DONE — Add Claude (Anthropic) as a 4th engine | `lib/engines/claude.ts` using `claude-haiku-4-5-20251001`. Requires `ANTHROPIC_API_KEY`. Full GEO levers + missing diagnosis added. |
 | TODO — Add ChatGPT search (browse mode) as separate engine | Different answers than no‑browse GPT — important. |
 | TODO — Add Google AI Overviews scraping | Where most consumers will actually see AI answers. |
 | TODO — Authority‑weighted scoring (cite domain DA, not just engine) | Better global score. |
@@ -92,9 +92,9 @@ Recommendations alone aren't enough — we want to charge for execution.
 | Feature | Status | Notes |
 |---------|--------|-------|
 | TODO — Public "AI visibility report" landing page for sample brands | SEO + lead magnet. |
-| TODO — CSV / PDF export of scan + recommendations | Agencies want to deliver to clients. |
+| DONE — CSV export of scan + recommendations | `exportCSV()` in dashboard. Includes global leaderboard, per-engine leaderboards, citation domains, citation gaps. "Export CSV" button in analytics header. |
 | TODO — White‑label dashboard for agencies | Higher ACV. |
-| TODO — Slack alerts on rank change | Stickiness. |
+| DONE — Slack alerts on rank change | `lib/slackAlert.ts`. Fires after scan if `slack_webhook_url` set in user settings. Configurable in dashboard Notifications panel. |
 | TODO — API access (charge per scan) | Developer tier. |
 
 ---
@@ -104,9 +104,9 @@ Recommendations alone aren't enough — we want to charge for execution.
 | Item | Status | Notes |
 |------|--------|-------|
 | TODO — Real test coverage on scoring functions | Currently no tests. Easy wins: `globalScoring`, `consensusEngine`, `keywordInsights`. |
-| TODO — Rate limiting on `/api/scan` beyond quota | Currently no protection against burst. |
-| TODO — Name normalization improvements (handle "The X Restaurant" vs "X Restaurant") | Causes split mentions today. |
-| TODO — Cache scan results for the same query within a TTL (e.g. 24h) | Save API spend, faster UX. |
+| DONE — Rate limiting on `/api/scan` beyond quota | `lib/rateLimit.ts` — sliding window, 5 req/min per IP. Per-instance (no Redis); sufficient for burst protection. |
+| DONE — Name normalization improvements | `lib/keywordInsights.ts` — strips leading "The", strips common suffixes (LLC, Inc, Restaurant, Cafe, etc.) before comparison. |
+| DONE — Cache scan results for the same query within a TTL (24h) | `lib/scanCache.ts` — in-memory Map keyed by `query::engines_sorted`. Cache hit skips quota decrement. `force_refresh` param bypasses cache. |
 | IDEA — Move scoring to a Postgres function / materialized view | If scan history grows large. |
 
 ---
