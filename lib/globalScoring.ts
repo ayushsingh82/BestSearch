@@ -24,6 +24,7 @@ export type GlobalLeaderboardEntry = {
   score: number;
   mentions: number;
   engines: number;
+  negative_mentions: number;
 };
 
 function normalizeName(name: string): string {
@@ -42,27 +43,33 @@ export function calculateGlobalScore(
 ): GlobalLeaderboardEntry[] {
   const byNormalName: Record<
     string,
-    { name: string; score: number; engines: Set<string>; mentions: number }
+    { name: string; score: number; engines: Set<string>; mentions: number; negative_mentions: number }
   > = {};
 
   for (const { engine, entities } of results) {
     const bonus = ENGINE_BONUS[engine.toLowerCase()] ?? 0;
     for (const e of entities) {
       const key = normalizeName(e.name);
-      const weight = RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0;
-      const points = weight + bonus;
+      const isNegative = e.sentiment === "negative";
       if (!byNormalName[key]) {
         byNormalName[key] = {
           name: e.name.trim(),
           score: 0,
           engines: new Set(),
           mentions: 0,
+          negative_mentions: 0,
         };
       }
       const row = byNormalName[key];
-      row.score += points;
-      row.engines.add(engine);
       row.mentions += 1;
+      if (isNegative) {
+        // Negative mentions don't contribute to score or engine spread
+        row.negative_mentions += 1;
+      } else {
+        const weight = RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0;
+        row.score += weight + bonus;
+        row.engines.add(engine);
+      }
     }
   }
 
@@ -72,6 +79,7 @@ export function calculateGlobalScore(
       score: row.score,
       mentions: row.mentions,
       engines: row.engines.size,
+      negative_mentions: row.negative_mentions,
     }))
     .sort((a, b) => b.score - a.score);
 }

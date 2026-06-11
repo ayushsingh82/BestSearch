@@ -43,6 +43,7 @@ function buildPerEngineLeaderboards(
     const entities = extractEntities(r.ai_response);
     if (!byEngine[r.engine]) byEngine[r.engine] = [];
     for (const e of entities) {
+      if (e.sentiment === "negative") continue; // don't score negative mentions
       const weight = RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0;
       const key = e.name.trim().toLowerCase();
       const existing = byEngine[r.engine].find(
@@ -61,11 +62,12 @@ function buildPerEngineLeaderboards(
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { query, engines, target_brand, force_refresh } = body as {
+    const { query, engines, target_brand, force_refresh, location } = body as {
       query?: string;
       engines?: string[];
       target_brand?: string;
       force_refresh?: boolean;
+      location?: string;
     };
 
     const q = typeof query === "string" ? query.trim() : "";
@@ -127,7 +129,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const responses = await runScan({ query: q, engines });
+    const responses = await runScan({ query: q, engines, location: location?.trim() || undefined });
     const resultsForScoring = responses.map((r) => ({
       engine: r.engine,
       entities: extractEntities(r.ai_response),

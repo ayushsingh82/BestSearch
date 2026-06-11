@@ -1,12 +1,27 @@
 /**
  * Generate intelligent query variations across intent types.
+ * When `location` is provided, injects geo-specific variations first (up to 6)
+ * before the standard intent variations.
  * Returns up to 15 unique queries (duplicates removed).
  */
-export function generateQueryVariations(baseQuery: string): string[] {
+export function generateQueryVariations(baseQuery: string, location?: string): string[] {
   const q = baseQuery.trim();
   if (!q) return [];
 
   const variations: string[] = [];
+  const loc = location?.trim();
+
+  // 0. Location-specific variations (highest priority — run first when location set)
+  if (loc) {
+    variations.push(
+      `best ${q} in ${loc}`,
+      `top ${q} in ${loc}`,
+      `${q} in ${loc}`,
+      `recommended ${q} in ${loc}`,
+      `best ${q} near ${loc}`,
+      `${q} ${loc}`
+    );
+  }
 
   // 1. Commercial intent
   variations.push(
@@ -24,12 +39,14 @@ export function generateQueryVariations(baseQuery: string): string[] {
     `top rated ${q}`
   );
 
-  // 3. Local intent
-  variations.push(
-    `${q} near me`,
-    `${q} nearby`,
-    `where to find ${q}`
-  );
+  // 3. Local intent (generic, shown even without explicit location)
+  if (!loc) {
+    variations.push(
+      `${q} near me`,
+      `${q} nearby`,
+      `where to find ${q}`
+    );
+  }
 
   // 4. Review intent
   variations.push(

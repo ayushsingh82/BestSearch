@@ -28,9 +28,10 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 export async function runScan(params: {
   query: string;
   engines: string[];
+  location?: string;
 }): Promise<ScanResponseItem[]> {
-  const { query, engines } = params;
-  const variations = generateQueryVariations(query).slice(0, MAX_QUERIES);
+  const { query, engines, location } = params;
+  const variations = generateQueryVariations(query, location).slice(0, MAX_QUERIES);
   const results: ScanResponseItem[] = [];
 
   for (const q of variations) {

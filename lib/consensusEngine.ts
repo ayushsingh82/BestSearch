@@ -40,6 +40,7 @@ export function calculateConsensusLeaderboard(
 
   for (const { engine, entities } of results) {
     for (const e of entities) {
+      if (e.sentiment === "negative") continue; // negative mentions excluded from consensus
       const key = normalizeName(e.name);
       const weight = RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0;
       if (!byNormalName[key]) {

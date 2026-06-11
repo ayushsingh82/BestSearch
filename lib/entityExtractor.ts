@@ -1,6 +1,7 @@
 import { parseRanking } from "@/lib/parseRanking";
+import { detectMentionSentiment, type MentionSentiment } from "@/lib/sentimentParser";
 
-export type ExtractedEntity = { name: string; rank: number };
+export type ExtractedEntity = { name: string; rank: number; sentiment: MentionSentiment };
 
 /**
  * Extract businesses/entities from AI response (JSON or text patterns).
@@ -10,7 +11,11 @@ export function extractEntities(responseText: string): ExtractedEntity[] {
 
   const jsonEntities = parseRanking(responseText);
   if (jsonEntities.length > 0) {
-    return jsonEntities.map((e) => ({ name: e.name.trim(), rank: e.rank }));
+    return jsonEntities.map((e) => ({
+      name: e.name.trim(),
+      rank: e.rank,
+      sentiment: detectMentionSentiment(e.name.trim(), responseText),
+    }));
   }
 
   const text = responseText.trim();
@@ -26,7 +31,7 @@ export function extractEntities(responseText: string): ExtractedEntity[] {
     const name = m[2].replace(/\s*[–—-].*$/, "").trim();
     if (name && !seen.has(name.toLowerCase())) {
       seen.add(name.toLowerCase());
-      out.push({ name, rank });
+      out.push({ name, rank, sentiment: detectMentionSentiment(name, responseText) });
     }
   }
 
@@ -39,7 +44,7 @@ export function extractEntities(responseText: string): ExtractedEntity[] {
     const name = m[1].replace(/\s*[–—-].*$/, "").trim();
     if (name && name.length > 1 && !seen.has(name.toLowerCase())) {
       seen.add(name.toLowerCase());
-      out.push({ name, rank: r++ });
+      out.push({ name, rank: r++, sentiment: detectMentionSentiment(name, responseText) });
     }
   }
 

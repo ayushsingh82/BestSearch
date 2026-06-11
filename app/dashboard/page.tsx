@@ -52,6 +52,7 @@ type ScanListItem = {
 
 export default function DashboardPage() {
   const [query, setQuery] = useState("");
+  const [location, setLocation] = useState("");
   const [selectedEngines, setSelectedEngines] = useState<string[]>(["perplexity"]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -239,6 +240,7 @@ export default function DashboardPage() {
         body: JSON.stringify({
           query: query.trim(),
           engines: selectedEngines,
+          ...(location.trim() && { location: location.trim() }),
           ...(targetBusiness.trim() && { target_brand: targetBusiness.trim() }),
         }),
       });
@@ -373,10 +375,24 @@ export default function DashboardPage() {
                   <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px]">QUERY</span>
                   <input
                     type="text"
-                    placeholder="e.g. best veg restaurant in Punjabi Bagh Delhi"
+                    placeholder="e.g. veg restaurant"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleScan()}
                     className="h-[44px] w-full max-w-[400px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
+                  />
+                </div>
+                <div className="flex flex-col gap-1 min-w-[160px]">
+                  <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px]">
+                    LOCATION <span className="text-[var(--muted-foreground)]/50">(optional)</span>
+                  </span>
+                  <input
+                    type="text"
+                    placeholder="e.g. Delhi, Austin TX"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleScan()}
+                    className="h-[44px] w-full max-w-[220px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
                   />
                 </div>
                 <button
@@ -830,7 +846,17 @@ function GlobalLeaderboardTable({ entries }: { entries: GlobalLeaderboardEntry[]
                   {i + 1}
                 </td>
                 <td className="font-grotesk text-[14px] text-[var(--foreground)] px-4 py-3">
-                  {entry.name}
+                  <span className="flex items-center gap-2 flex-wrap">
+                    {entry.name}
+                    {(entry.negative_mentions ?? 0) > 0 && (
+                      <span
+                        className="font-ibm-mono text-[10px] px-1.5 py-0.5 border border-red-900/60 text-red-400 shrink-0"
+                        title={`Mentioned negatively ${entry.negative_mentions}× — excluded from score`}
+                      >
+                        ⚠ {entry.negative_mentions} neg
+                      </span>
+                    )}
+                  </span>
                 </td>
                 <td className="font-ibm-mono text-[12px] text-[var(--accent)] px-4 py-3 text-right">
                   {entry.score}
