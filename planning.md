@@ -111,6 +111,47 @@ Recommendations alone aren't enough — we want to charge for execution.
 
 ---
 
+## Phase 6 — AEO (Answer Engine Optimization) track
+
+Competitor intelligence shows every serious GEO buyer also wants AEO. This is the next major surface to add depth on.
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| TODO — Per-prompt citation share tracking (AEO) | Track citation % across ChatGPT, Perplexity, Gemini, AI Overviews, Copilot for a defined prompt set | Core AEO KPI — not just "did we rank" but "were we cited in the AI answer" |
+| TODO — Prompt cluster management | Define top 20–50 brand/category prompts; group by funnel stage (awareness, comparison, decision) | Powers AEO dashboard |
+| TODO — AEO content scoring on existing pages | Score each page for direct-answer paragraph structure, entity density, FAQPage schema coverage | Show which pages are AEO-ready vs missing |
+| TODO — AEO-aware page recommendations | When citation share drops for a prompt, surface the pages that should be serving those citations + what's wrong | Close the tracker-to-optimizer gap |
+| TODO — Sentiment classification on citations | Being cited as "avoid" hurts; distinguish positive / neutral / negative citation contexts | Competitor 1 has basic sentiment; Gauge AI has the best taxonomy |
+
+---
+
+## Phase 7 — MCP server (developer + agent tier)
+
+Competitor 1 already has production MCP. This is the highest-leverage gap to close for developer/agency adoption.
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| TODO — MCP server exposing core primitives | `track_visibility()`, `audit_brand()`, `get_recommendations()` as LLM-readable MCP tools | Works with Claude, ChatGPT agents, any MCP-compatible agent framework |
+| TODO — Per-agent auth scoping | Each agent credential limited to specific tools + rate limits; full audit log | Required for enterprise/agency security |
+| TODO — Structured error responses for agent retry | Errors include context: "cache miss, retry in 5s" vs "quota exceeded, upgrade required" | Not just HTTP status codes |
+| TODO — Developer tier pricing | Charge per scan via API; MCP access as paid add-on | Unlocks agency and builder market |
+| TODO — Agent workflow documentation | Example: agent that monitors citation share daily + triggers content review when threshold drops | Drives adoption of the MCP tier |
+
+---
+
+## Phase 8 — pSEO (programmatic page generation)
+
+Lower priority than AEO + MCP but a natural expansion once the citation tracking layer is solid.
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| IDEA — pSEO batch page generator | Generate location/comparison/category pages at scale from structured datasets | Per-page research agent model (not template substitution) to avoid HCU risk |
+| IDEA — Schema-as-build-output | FAQPage, Article, LocalBusiness generated dynamically per page during pSEO build | Ensures AEO-readiness for every generated page |
+| IDEA — IndexNow integration for generated pages | Submit pages to Bing IndexNow at generation time; sitemap management | Faster indexation for programmatic batches |
+| IDEA — Near-duplicate detection | Score each batch for semantic uniqueness before publishing; flag near-duplicate clusters | Prevents pSEO penalties |
+
+---
+
 ## Open product questions
 
 These aren't bugs — they're decisions that change the shape of the product.
@@ -118,3 +159,5 @@ These aren't bugs — they're decisions that change the shape of the product.
 - **Per‑business vs per‑keyword pricing?** Most GEO buyers think in "I'm a restaurant, track my brand across 50 keywords." Quota by keyword could be more natural than by scan.
 - **Who is the buyer?** Local SMBs (low ACV, high volume) vs marketing agencies (high ACV, demands white‑label) vs in‑house brand teams (mid ACV, demands deeper analytics). Pick one before building Phase 3.
 - **How do we prove ROI?** Tracked recommendations + before/after rank delta is the answer. Until we ship that, churn risk is real.
+- **GEO-depth vs 4-track breadth?** Competitor 1 goes broad across SEO + AEO + GEO + pSEO. We go deep on GEO. Hold the GEO depth advantage while adding AEO tracking — that's the wedge. Don't build a shallow AEO tab; build AEO that's as deep as our GEO layer.
+- **MCP as paid tier or included?** Developer/agency market expects API access. Charge per scan via API; bundle MCP access with Growth plan to drive adoption before monetizing separately.
