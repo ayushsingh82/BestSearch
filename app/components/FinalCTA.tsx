@@ -6,7 +6,7 @@ export default function FinalCTA() {
   return (
     <section className="flex flex-col items-center w-full bg-[var(--background)] py-16 px-6 md:p-[120px] gap-10 md:gap-[48px] border-t-2 border-t-[var(--accent)]">
       {/* Badge */}
-      <div className="flex items-center justify-center gap-[8px] h-[32px] px-[16px] bg-[#1A1A1A] border-2 border-[var(--accent)]">
+      <div className="flex items-center justify-center gap-[8px] h-[32px] px-[16px] bg-[var(--secondary)] border-2 border-[var(--accent)]">
         <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">
           <GlitchText text="[Get Started]" speed={30} />
         </span>
@@ -18,7 +18,7 @@ export default function FinalCTA() {
       </h2>
 
       {/* Subtitle */}
-      <p className="font-ibm-mono text-[10px] md:text-[14px] text-[#666666] tracking-[0.5px] md:tracking-[2px] text-center text-pretty w-full max-w-[700px] px-2">
+      <p className="font-ibm-mono text-[10px] md:text-[14px] text-[var(--muted-foreground)] tracking-[0.5px] md:tracking-[2px] text-center text-pretty w-full max-w-[700px] px-2">
         <GlitchText text="SCALE AI VISIBILITY. TRACK, ANALYZE, OPTIMIZE. NO CREDIT CARD REQUIRED." speed={20} delay={450} />
       </p>
 
@@ -30,7 +30,7 @@ export default function FinalCTA() {
           </span>
         </button>
         <button className="flex items-center justify-center w-full sm:w-[220px] h-[64px] bg-[var(--background)] border-2 border-[var(--border)] hover:border-[var(--muted-foreground)] transition-colors">
-          <span className="font-ibm-mono text-[12px] text-[#666666] tracking-[2px]">
+          <span className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] tracking-[2px]">
             Get a Demo
           </span>
         </button>

@@ -226,7 +226,7 @@ export default function Navbar() {
               key={label}
               href={href}
               onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-2 w-full font-ibm-mono text-[14px] tracking-[2px] py-[14px] border-b border-[#141414] text-[var(--foreground)]"
+              className="flex items-center gap-2 w-full font-ibm-mono text-[14px] tracking-[2px] py-[14px] border-b border-[var(--border)] text-[var(--foreground)]"
             >
               <span className="w-[4px] h-[4px] rounded-full bg-[var(--border)] shrink-0" />
               {label}

@@ -12,31 +12,31 @@ const slides = [
     idxColor: "var(--foreground)",
     title: "B2B SAAS\nVISIBILITY LIFT",
     by: "BESTSEARCH // +41% AI SHARE OF VOICE IN 30 DAYS",
-    border: "#2D2D2D",
-    bg: "#111111",
+    border: "var(--border)",
+    bg: "var(--secondary)",
     tagBorder: "",
   },
   {
     tag: "[ECOMMERCE]",
-    tagBg: "#111111",
+    tagBg: "var(--card)",
     tagColor: "var(--accent)",
     idx: "02 / 04",
     idxColor: "var(--accent)",
     title: "DTC FOOTWEAR\nAI DISCOVERY WALL",
     by: "PERPLEXITY + CHATGPT // 5.2X MORE AI REFERRAL TRAFFIC",
     border: "var(--accent)",
-    bg: "#0F0F0F",
+    bg: "var(--card)",
     tagBorder: "var(--accent)",
   },
   {
     tag: "[AGENCY PLAYBOOK]",
-    tagBg: "#1A1A1A",
+    tagBg: "var(--secondary)",
     tagColor: "var(--accent)",
     idx: "03 / 04",
     idxColor: "var(--foreground)",
     title: "GEO SERVICE\nLINE AT SCALE",
     by: "SEO AGENCY // 27 CLIENTS MONITORED IN ONE DASHBOARD",
-    border: "#2D2D2D",
+    border: "var(--border)",
     bg: "var(--background)",
     tagBorder: "var(--accent)",
   },
@@ -48,8 +48,8 @@ const slides = [
     idxColor: "var(--foreground)",
     title: "GLOBAL BRAND\nAI INFLUENCE MAP",
     by: "CMO VIEW // EXECUTIVE GEO DASHBOARD ACROSS 4 ENGINES",
-    border: "#2D2D2D",
-    bg: "#111111",
+    border: "var(--border)",
+    bg: "var(--secondary)",
     tagBorder: "",
   },
 ];
@@ -63,7 +63,7 @@ export default function Showcase() {
   const slide = slides[active];
 
   return (
-      <section id="showcase" className="flex flex-col w-full bg-[#080808] pt-16 md:pt-[100px] pb-0 gap-8 md:gap-[48px]">
+      <section id="showcase" className="flex flex-col w-full bg-[var(--card)] pt-16 md:pt-[100px] pb-0 gap-8 md:gap-[48px]">
       {/* Header */}
       <div className="flex items-end justify-between px-6 md:px-[120px]">
         <SectionHeader
@@ -74,9 +74,9 @@ export default function Showcase() {
         <div className="flex items-center gap-[8px] shrink-0">
           <button
             onClick={prev}
-            className="flex items-center justify-center w-[48px] h-[48px] bg-[#111111] border-2 border-[#3D3D3D] hover:border-[var(--muted-foreground)] transition-colors"
+            className="flex items-center justify-center w-[48px] h-[48px] bg-[var(--secondary)] border-2 border-[var(--border)] hover:border-[var(--muted-foreground)] transition-colors"
           >
-            <span className="font-grotesk text-[18px] font-bold text-light">&lt;</span>
+            <span className="font-grotesk text-[18px] font-bold text-foreground">&lt;</span>
           </button>
           <button
             onClick={next}
@@ -93,8 +93,8 @@ export default function Showcase() {
           className="flex flex-col gap-5 p-6 border-2 w-full"
           style={{ backgroundColor: slide.bg, borderColor: slide.border }}
         >
-          <div className="flex items-center justify-center h-[160px] bg-[#1A1A1A] border border-[#2D2D2D]">
-            <span className="font-ibm-mono text-[11px] text-light-dim tracking-[2px]">[SCREENSHOT]</span>
+          <div className="flex items-center justify-center h-[160px] bg-[var(--secondary)] border border-[var(--border)]">
+            <span className="font-ibm-mono text-[11px] text-muted-foreground/70 tracking-[2px]">[SCREENSHOT]</span>
           </div>
           <div className="flex items-center justify-between w-full">
             <div
@@ -109,10 +109,10 @@ export default function Showcase() {
               {slide.idx}
             </span>
           </div>
-          <h3 className="font-grotesk text-[20px] font-bold text-light tracking-[1px] leading-[1.2] whitespace-pre-line">
+          <h3 className="font-grotesk text-[20px] font-bold text-foreground tracking-[1px] leading-[1.2] whitespace-pre-line">
             {slide.title}
           </h3>
-          <p className="font-ibm-mono text-[11px] text-light-muted tracking-[1px]">{slide.by}</p>
+          <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[1px]">{slide.by}</p>
         </div>
       </div>
 
@@ -128,8 +128,8 @@ export default function Showcase() {
             className="flex flex-col gap-[24px] p-[40px] h-[412px] w-[560px] shrink-0 border-2"
             style={{ backgroundColor: s.bg, borderColor: s.border }}
           >
-            <div className="flex items-center justify-center h-[200px] bg-[#1A1A1A] border border-[#2D2D2D]">
-              <span className="font-ibm-mono text-[11px] text-light-dim tracking-[2px]">[SCREENSHOT]</span>
+            <div className="flex items-center justify-center h-[200px] bg-[var(--secondary)] border border-[var(--border)]">
+              <span className="font-ibm-mono text-[11px] text-muted-foreground/70 tracking-[2px]">[SCREENSHOT]</span>
             </div>
             <div className="flex items-center justify-between w-full">
               <div
@@ -144,10 +144,10 @@ export default function Showcase() {
                 {s.idx}
               </span>
             </div>
-            <h3 className="font-grotesk text-[20px] font-bold text-light tracking-[1px] leading-[1.2] whitespace-pre-line">
+            <h3 className="font-grotesk text-[20px] font-bold text-foreground tracking-[1px] leading-[1.2] whitespace-pre-line">
               {s.title}
             </h3>
-            <p className="font-ibm-mono text-[11px] text-light-muted tracking-[1px]">{s.by}</p>
+            <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[1px]">{s.by}</p>
           </div>
         ))}
         </div>
@@ -160,14 +160,14 @@ export default function Showcase() {
             key={i}
             onClick={() => setActive(i)}
             className="h-[4px] transition-all"
-            style={{ width: i === active ? 32 : 8, backgroundColor: i === active ? "var(--accent)" : "rgba(255,255,255,0.35)" }}
+            style={{ width: i === active ? 32 : 8, backgroundColor: i === active ? "var(--accent)" : "var(--border)" }}
           />
         ))}
       </div>
 
       {/* Footer */}
       <div className="flex items-center justify-between px-6 md:px-[120px] pb-16 md:pb-[100px]">
-        <span className="font-ibm-mono text-[11px] text-light-muted tracking-[2px]">
+        <span className="font-ibm-mono text-[11px] text-muted-foreground tracking-[2px]">
           SHOWING 0{active + 1} OF 04 PROJECTS
         </span>
         <span className="font-ibm-mono text-[11px] text-[var(--accent)] tracking-[2px] cursor-pointer hover:underline">

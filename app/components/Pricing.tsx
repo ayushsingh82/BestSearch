@@ -72,7 +72,7 @@ function PricingCard({
       </div>
 
       {/* Feature list */}
-      <div className="flex flex-col gap-[10px]" style={{ borderTop: `1px solid ${borderColor === "#0F0F0F" ? "#2D2D2D" : borderColor}` }}>
+      <div className="flex flex-col gap-[10px]" style={{ borderTop: `1px solid ${borderColor}` }}>
         <div className="pt-6 flex flex-col gap-[10px]">
           {features.map((f, i) => (
             <div key={i} className="flex items-center gap-3">
@@ -84,7 +84,7 @@ function PricingCard({
               </span>
               <span
                 className="font-ibm-mono text-[11px] tracking-[1px]"
-                style={{ color: f.included ? "var(--foreground)" : "rgba(245,245,240,0.6)" }}
+                style={{ color: f.included ? "var(--foreground)" : "var(--muted-foreground)" }}
               >
                 {f.label}
               </span>
@@ -172,7 +172,7 @@ export default function Pricing() {
   };
 
   return (
-    <section id="pricing" className="flex flex-col w-full bg-[#080808] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
+    <section id="pricing" className="flex flex-col w-full bg-[var(--background)] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
       <SectionHeader
         label="[09] // PRICING"
         title={"FROM €89/MONTH.\n7-DAY FREE TRIAL."}
@@ -206,7 +206,7 @@ export default function Pricing() {
           priceColor="var(--accent)"
           btnLabel="Get Started →"
           btnLabelColor="var(--background)"
-          bgColor="#111111"
+          bgColor="var(--card)"
           borderColor="var(--accent)"
           borderWidth={2}
           btnBg="var(--accent)"

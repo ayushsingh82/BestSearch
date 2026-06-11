@@ -19,8 +19,8 @@ function FeatureCard({
   tag,
   tagColor,
   tagHref,
-  bgColor = "#111111",
-  borderColor = "#2D2D2D",
+  bgColor = "var(--card)",
+  borderColor = "var(--border)",
 }: FeatureCardProps) {
   const tagEl = (
     <span className="font-ibm-mono text-[11px] tracking-[2px]" style={{ color: tagColor }}>
@@ -40,7 +40,7 @@ function FeatureCard({
         {description}
       </p>
       <div
-        className="flex items-center justify-center h-[28px] px-[12px] bg-[#1A1A1A] border w-fit"
+        className="flex items-center justify-center h-[28px] px-[12px] bg-[var(--secondary)] border w-fit"
         style={{ borderColor: tagColor }}
       >
         {tagHref ? (
@@ -63,38 +63,38 @@ export default function Features() {
     >
       <SectionHeader
         label="[01] // FEATURES"
-        title={"PROMPT INTELLIGENCE.\nAI VISIBILITY. TRAFFIC IMPACT."}
-        subtitle="THE COMPLETE GEO PLATFORM FOR MODERN MARKETERS."
+        title={"TRACK. DIAGNOSE.\nOUTRANK."}
+        subtitle="EVERYTHING YOU NEED TO WIN THE AI SEARCH ERA — IN ONE DASHBOARD."
       />
 
       <div className="flex flex-col md:flex-row w-full gap-[2px]">
         <FeatureCard
           iconColor="var(--accent)"
-          title="Prompt Intelligence"
-          description="Unlock millions of real AI queries. Align content with what users actually ask AI every day."
-          tag="Discover Prompts →"
+          title="Multi-Engine Tracking"
+          description="See exactly where your brand appears in ChatGPT, Perplexity, Gemini, and Claude responses — with rank, score, and mention context per engine."
+          tag="Run a Scan →"
           tagColor="var(--accent)"
           borderColor="var(--accent)"
-          tagHref="/features/prompts"
+          tagHref="/dashboard"
         />
         <FeatureCard
           iconColor="var(--accent)"
           title="AI Visibility Score™"
-          description="Know exactly where your brand ranks in AI answers vs. competitors. Track citations, mentions, and share-of-voice."
-          tag="See Your Score →"
+          description="Your brand's overall presence in AI answers, aggregated across all engines. Track it weekly, compare to competitors, and watch it climb."
+          tag="View Dashboard →"
           tagColor="var(--accent)"
-          bgColor="#0F0F0F"
+          bgColor="var(--card)"
           borderColor="var(--accent)"
-          tagHref="/visibility"
+          tagHref="/dashboard"
         />
         <FeatureCard
           iconColor="var(--accent)"
-          title="Traffic Impact Analytics"
-          description="Measure AI referral traffic, detect crawlers (GPTBot, ClaudeBot), correlate with organic decline. Real revenue insights."
-          tag="Track Impact →"
+          title="GEO Recommendations"
+          description="Per-engine root-cause analysis explains why you're missing — and gives you a prioritised fix list with effort and impact estimates."
+          tag="Get Your Playbook →"
           tagColor="var(--accent)"
           borderColor="var(--accent)"
-          tagHref="/analytics"
+          tagHref="/dashboard"
         />
       </div>
     </section>

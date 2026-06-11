@@ -15,7 +15,7 @@ function StepCard({
   title,
   description,
   bgColor = "var(--background)",
-  borderColor = "#2D2D2D",
+  borderColor = "var(--border)",
   borderWidth = 1,
 }: StepCardProps) {
   return (
@@ -26,10 +26,10 @@ function StepCard({
       <span className="font-grotesk text-[48px] font-bold text-[var(--accent)] tracking-[-2px] shrink-0">
         {number}
       </span>
-      <h3 className="font-grotesk text-[20px] font-bold text-light tracking-[1px] leading-[1.2] whitespace-pre-line break-words min-h-0">
+      <h3 className="font-grotesk text-[20px] font-bold text-foreground tracking-[1px] leading-[1.2] whitespace-pre-line break-words min-h-0">
         {title}
       </h3>
-      <p className="font-ibm-mono text-[11px] text-light-muted tracking-[1px] leading-[1.5] break-words overflow-hidden min-h-0">
+      <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[1px] leading-[1.5] break-words overflow-hidden min-h-0">
         {description}
       </p>
     </div>
@@ -38,40 +38,41 @@ function StepCard({
 
 export default function HowItWorks() {
   return (
-    <section className="flex flex-col w-full bg-[#0D0D0D] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
+    <section className="flex flex-col w-full bg-[var(--card)] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
       <SectionHeader
-        label="[02] // WHY BESTSEARCH"
-        title={"WHY BESTSEARCH\nDOMINATES GEO."}
+        label="[02] // HOW IT WORKS"
+        title={"FROM QUERY\nTO PLAYBOOK."}
+        subtitle="FOUR STEPS FROM &quot;WHERE DO I RANK?&quot; TO &quot;HERE'S EXACTLY WHAT TO FIX.&quot;"
       />
 
       <div className="flex flex-col md:flex-row w-full gap-[2px] flex-wrap">
         <StepCard
           number="01"
-          title={"Multi-Engine\nCoverage"}
-          description="ChatGPT, Perplexity, Gemini, Claude, Copilot – all in one dashboard."
+          title={"Enter Any\nQuery"}
+          description="Type a category query — 'best CRM for startups', 'coffee shops NYC'. BestSearch expands it into 15 intent variations automatically."
         />
         <StepCard
           number="02"
-          title={"5M+ Prompt\nLibrary"}
-          description="Industry-specific queries powering enterprise-grade visibility testing."
-          bgColor="#111111"
+          title={"We Scan\n5 AI Engines"}
+          description="Every variation runs across ChatGPT, Perplexity, Gemini, Claude, and Copilot. We extract every brand mentioned in every response."
+          bgColor="var(--secondary)"
           borderColor="var(--accent)"
           borderWidth={1}
         />
         <StepCard
           number="03"
-          title={"Citation Authority\nTracking"}
-          description="Know which sources AI trusts most. Optimize your domain signals."
+          title={"See Who\nRanks & Why"}
+          description="Global and per-engine leaderboards show exactly who ranks, with citation intelligence explaining which domains AI trusts most."
         />
         <StepCard
           number="04"
-          title={"AI Traffic\nBlueprint"}
-          description="GA4 integration + crawler logs = precise AI-driven revenue attribution."
+          title={"Diagnose\nYour Gaps"}
+          description="If you're missing from results, we give a per-engine root-cause analysis — knowledge cutoff, entity disambiguation, authority gap, and more."
         />
         <StepCard
           number="05"
-          title={"Competitor\nBattlemap"}
-          description="See rivals' AI rankings change in real-time. Steal their playbook."
+          title={"Execute the\nPlaybook"}
+          description="Prioritised recommendations with effort and impact estimates. Mark actions done and track your score improve scan by scan."
         />
       </div>
     </section>

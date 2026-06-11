@@ -146,15 +146,16 @@ html.light {
   font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
 }
 
-/* Explicit light text for dark sections - avoids var()/opacity issues */
+/* Theme-aware text utilities */
 .text-light {
-  color: #f5f5f0;
+  color: var(--foreground);
 }
 .text-light-muted {
-  color: rgba(245, 245, 240, 0.85);
+  color: var(--muted-foreground);
 }
 .text-light-dim {
-  color: rgba(245, 245, 240, 0.6);
+  color: var(--muted-foreground);
+  opacity: 0.7;
 }
 
 /* Custom noise texture overlay */

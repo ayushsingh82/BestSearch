@@ -23,13 +23,13 @@ export default function SectionHeader({
         <GlitchText text={label} speed={30} />
       </span>
       <h2
-        className={`font-grotesk text-[36px] md:text-[56px] font-bold text-light tracking-[-1px] leading-[1.05] whitespace-pre-line ${titleWidth}`}
+        className={`font-grotesk text-[36px] md:text-[56px] font-bold text-foreground tracking-[-1px] leading-[1.05] whitespace-pre-line ${titleWidth}`}
       >
         <GlitchText text={title} speed={40} delay={150} />
       </h2>
       {subtitle && (
         <p
-          className={`font-ibm-mono text-[10px] md:text-[13px] text-light-muted tracking-[0.5px] md:tracking-[1px] leading-[1.6] text-pretty ${subtitleWidth}`}
+          className={`font-ibm-mono text-[10px] md:text-[13px] text-muted-foreground tracking-[0.5px] md:tracking-[1px] leading-[1.6] text-pretty ${subtitleWidth}`}
         >
           <GlitchText text={subtitle} speed={20} delay={350} />
         </p>

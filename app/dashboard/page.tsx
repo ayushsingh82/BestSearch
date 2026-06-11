@@ -349,7 +349,7 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="border border-[var(--border)] p-8 bg-[#0D0D0D]">
+          <div className="border border-[var(--border)] p-8 bg-[var(--card)]">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h2 className="font-grotesk text-[18px] font-bold text-[var(--foreground)] tracking-[1px]">
                 Run a scan
@@ -379,7 +379,7 @@ export default function DashboardPage() {
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleScan()}
-                    className="h-[44px] w-full max-w-[400px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
+                    className="h-[44px] w-full max-w-[400px] px-4 bg-[var(--secondary)] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
                   />
                 </div>
                 <div className="flex flex-col gap-1 min-w-[160px]">
@@ -392,7 +392,7 @@ export default function DashboardPage() {
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleScan()}
-                    className="h-[44px] w-full max-w-[220px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
+                    className="h-[44px] w-full max-w-[220px] px-4 bg-[var(--secondary)] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
                   />
                 </div>
                 <button
@@ -434,7 +434,7 @@ export default function DashboardPage() {
                   placeholder="e.g. Punjabi by Nature"
                   value={targetBusiness}
                   onChange={(e) => setTargetBusiness(e.target.value)}
-                  className="h-[44px] w-full max-w-[400px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
+                  className="h-[44px] w-full max-w-[400px] px-4 bg-[var(--secondary)] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-0 focus:border-[var(--border)]"
                 />
                 <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-1">
                   Track your own brand to get tailored ranking recommendations.
@@ -450,7 +450,7 @@ export default function DashboardPage() {
           </div>
 
           {result && (
-            <div className="border border-[var(--border)] p-6 bg-[#0D0D0D]">
+            <div className="border border-[var(--border)] p-6 bg-[var(--card)]">
               <div className="flex flex-wrap items-center gap-4 justify-between">
                 <div>
                   <h2 className="font-grotesk text-[18px] font-bold text-[var(--foreground)] tracking-[1px]">
@@ -534,7 +534,7 @@ export default function DashboardPage() {
                         <XAxis dataKey="date" tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
                         <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
                         <Tooltip
-                          contentStyle={{ background: "#111", border: "1px solid var(--border)" }}
+                          contentStyle={{ background: "var(--card)", border: "1px solid var(--border)" }}
                           labelStyle={{ color: "var(--foreground)" }}
                         />
                         <Line type="monotone" dataKey="top_score" stroke="var(--accent)" strokeWidth={2} dot={{ fill: "var(--accent)" }} name="Avg top score" />
@@ -555,7 +555,7 @@ export default function DashboardPage() {
                         <XAxis dataKey="name" tick={{ fill: "var(--muted-foreground)", fontSize: 10 }} />
                         <YAxis tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />
                         <Tooltip
-                          contentStyle={{ background: "#111", border: "1px solid var(--border)" }}
+                          contentStyle={{ background: "var(--card)", border: "1px solid var(--border)" }}
                         />
                         <Legend />
                         {Object.keys(result.engines).map((engine, i) => {
@@ -606,7 +606,7 @@ export default function DashboardPage() {
                     {result.debug_responses.map((r, i) => (
                       <div
                         key={i}
-                        className="p-3 bg-[#111] border border-[var(--border)] rounded font-ibm-mono text-[11px]"
+                        className="p-3 bg-[var(--secondary)] border border-[var(--border)] rounded font-ibm-mono text-[11px]"
                       >
                         <div className="text-[var(--accent)]">
                           {r.query} → {r.engine}
@@ -624,7 +624,7 @@ export default function DashboardPage() {
                 <summary className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] cursor-pointer">
                   Raw JSON
                 </summary>
-                <pre className="mt-2 p-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[11px] text-[var(--muted-foreground)] overflow-x-auto rounded max-h-[300px] overflow-y-auto">
+                <pre className="mt-2 p-4 bg-[var(--secondary)] border border-[var(--border)] font-ibm-mono text-[11px] text-[var(--muted-foreground)] overflow-x-auto rounded max-h-[300px] overflow-y-auto">
                   {JSON.stringify(
                     {
                       ...result,
@@ -640,7 +640,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          <div className="border border-[var(--border)] p-6 bg-[#0D0D0D]">
+          <div className="border border-[var(--border)] p-6 bg-[var(--card)]">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h2 className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[1px]">
                 Scan history
@@ -664,7 +664,7 @@ export default function DashboardPage() {
               <div className="mt-4 border border-[var(--border)] overflow-hidden rounded">
                 <table className="w-full border-collapse">
                   <thead>
-                    <tr className="bg-[#111] border-b border-[var(--border)]">
+                    <tr className="bg-[var(--secondary)] border-b border-[var(--border)]">
                       <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
                         Date
                       </th>
@@ -689,7 +689,7 @@ export default function DashboardPage() {
                         <tr
                           key={s.id}
                           onClick={() => !isLoadingRow && loadScan(s.id)}
-                          className="border-b border-[var(--border)] last:border-b-0 cursor-pointer hover:bg-[#141414] transition-colors"
+                          className="border-b border-[var(--border)] last:border-b-0 cursor-pointer hover:bg-[var(--secondary)] transition-colors"
                         >
                           <td className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] px-4 py-3 whitespace-nowrap">
                             {new Date(s.created_at).toLocaleDateString(undefined, {
@@ -756,7 +756,7 @@ function SettingsPanel() {
   };
 
   return (
-    <div className="border border-[var(--border)] p-6 bg-[#0D0D0D] mt-6">
+    <div className="border border-[var(--border)] p-6 bg-[var(--card)] mt-6">
       <h2 className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[1px]">
         Notifications
       </h2>
@@ -774,7 +774,7 @@ function SettingsPanel() {
             value={webhook}
             onChange={(e) => setWebhook(e.target.value)}
             placeholder="https://hooks.slack.com/services/..."
-            className="w-full bg-[#111] border border-[var(--border)] px-3 py-2 font-ibm-mono text-[12px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--accent)]"
+            className="w-full bg-[var(--secondary)] border border-[var(--border)] px-3 py-2 font-ibm-mono text-[12px] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--accent)]"
           />
           <p className="font-ibm-mono text-[10px] text-[var(--muted-foreground)] mt-1">
             Fires after every scan when a target brand rank change is detected.
@@ -811,7 +811,7 @@ function GlobalLeaderboardTable({ entries }: { entries: GlobalLeaderboardEntry[]
     <div className="border border-[var(--border)] overflow-hidden rounded">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-[#111] border-b border-[var(--border)]">
+          <tr className="bg-[var(--secondary)] border-b border-[var(--border)]">
             <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
               Rank
             </th>
@@ -885,7 +885,7 @@ function LeaderboardTable({
     <div className="border border-[var(--border)] overflow-hidden rounded">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-[#111] border-b border-[var(--border)]">
+          <tr className="bg-[var(--secondary)] border-b border-[var(--border)]">
             <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
               Rank
             </th>
@@ -933,7 +933,7 @@ function ConsensusTable({ entries }: { entries: ConsensusLeaderboardEntry[] }) {
     <div className="border border-[var(--border)] overflow-hidden rounded">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-[#111] border-b border-[var(--border)]">
+          <tr className="bg-[var(--secondary)] border-b border-[var(--border)]">
             <th className="text-left font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] px-4 py-3">
               Rank
             </th>
@@ -1032,7 +1032,7 @@ function RecommendationList({
             <div
               key={i}
               className={`p-3 border flex flex-col gap-1 transition-colors ${
-                isDone ? "border-green-900/40 bg-green-950/10" : "border-[var(--border)] bg-[#111]"
+                isDone ? "border-green-900/40 bg-green-950/10" : "border-[var(--border)] bg-[var(--secondary)]"
               }`}
             >
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -1163,7 +1163,7 @@ function KeywordIntelligencePanel({
         </h4>
         <div className="space-y-3">
           {topFive.map((b, i) => (
-            <div key={`${b.name}-${i}`} className="p-3 border border-[var(--border)] bg-[#111]">
+            <div key={`${b.name}-${i}`} className="p-3 border border-[var(--border)] bg-[var(--secondary)]">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="font-grotesk text-[13px] font-bold text-[var(--foreground)]">
                   #{i + 1} · {b.name}
@@ -1240,7 +1240,7 @@ function CitationIntelligencePanel({
             {data.top_domains.slice(0, 10).map((d, i) => (
               <div
                 key={d.domain}
-                className="flex items-center gap-3 p-3 border border-[var(--border)] bg-[#0D0D0D]"
+                className="flex items-center gap-3 p-3 border border-[var(--border)] bg-[var(--card)]"
               >
                 <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] w-5 text-right shrink-0">
                   {i + 1}
@@ -1310,7 +1310,7 @@ function CitationIntelligencePanel({
             {data.brand_profiles.slice(0, 6).map((bp) => (
               <div
                 key={bp.brand}
-                className="p-3 border border-[var(--border)] bg-[#0D0D0D]"
+                className="p-3 border border-[var(--border)] bg-[var(--card)]"
               >
                 <div className="font-grotesk text-[12px] font-bold text-[var(--foreground)] mb-2 truncate">
                   {bp.brand}
@@ -1383,7 +1383,7 @@ function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
 
       {/* Leader comparison */}
       {diagnosis.leader && (
-        <div className="mt-5 p-4 border border-[var(--border)] bg-[#0D0D0D]">
+        <div className="mt-5 p-4 border border-[var(--border)] bg-[var(--card)]">
           <div className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-2">
             Who is winning — and why
           </div>
@@ -1433,7 +1433,7 @@ function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
           {activeDiag && (
             <div>
               {/* How the engine works */}
-              <div className="p-3 border border-[var(--border)] bg-[#0D0D0D] mb-4">
+              <div className="p-3 border border-[var(--border)] bg-[var(--card)] mb-4">
                 <span className="font-ibm-mono text-[10px] text-[var(--muted-foreground)] tracking-[1px] uppercase">
                   How {ENGINE_LABEL_MAP[activeDiag.engine] ?? activeDiag.engine} works
                 </span>
@@ -1447,7 +1447,7 @@ function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
                 {activeDiag.root_causes.map((rc, i) => (
                   <div
                     key={i}
-                    className="p-4 border border-[var(--border)] bg-[#0D0D0D]"
+                    className="p-4 border border-[var(--border)] bg-[var(--card)]"
                   >
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div className="font-grotesk text-[12px] font-bold text-red-300">
@@ -1501,7 +1501,7 @@ function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
             {diagnosis.priority_actions.map((a) => (
               <div
                 key={a.rank}
-                className="flex items-start gap-3 p-3 border border-[var(--border)] bg-[#0D0D0D]"
+                className="flex items-start gap-3 p-3 border border-[var(--border)] bg-[var(--card)]"
               >
                 <span className="font-ibm-mono text-[13px] font-bold text-[var(--accent)] w-5 shrink-0">
                   {a.rank}

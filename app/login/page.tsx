@@ -99,7 +99,7 @@ function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-[48px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+              className="h-[48px] px-4 bg-[var(--secondary)] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
               placeholder="you@company.com"
             />
           </label>
@@ -113,7 +113,7 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={6}
-              className="h-[48px] px-4 bg-[#111] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
+              className="h-[48px] px-4 bg-[var(--secondary)] border border-[var(--border)] font-ibm-mono text-[14px] text-[var(--foreground)] focus:outline-none focus:border-[var(--accent)]"
               placeholder="••••••••"
             />
           </label>
