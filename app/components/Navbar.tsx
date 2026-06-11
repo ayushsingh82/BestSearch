@@ -6,12 +6,10 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 
-const links = [
-  { label: "FEATURES",  section: "features"  },
-  { label: "COMPARE",   section: "comparison"},
-  { label: "SHOWCASE",  section: "showcase"  },
-  { label: "FAQ",       section: "faq"       },
-  { label: "PRICING",   section: "pricing"   },
+const links: { label: string; section: string }[] = [];
+
+const routeLinks = [
+  { label: "DASHBOARD", href: "/dashboard" },
 ];
 
 function scrollTo(id: string) {
@@ -94,29 +92,15 @@ export default function Navbar() {
 
         {/* ── Desktop nav ── */}
         <nav className="hidden md:flex items-center gap-[36px]">
-          {links.map(({ label, section }) => {
-            const isActive = active === section;
-            return (
-              <button
-                key={label}
-                onClick={() => scrollTo(section)}
-                className="relative font-ibm-mono text-[12px] tracking-[1.5px] transition-colors duration-150 bg-transparent border-none cursor-pointer"
-                style={{ color: isActive ? "var(--accent)" : "var(--muted-foreground)" }}
-                onMouseEnter={(e) => {
-                  if (!isActive) (e.currentTarget as HTMLButtonElement).style.color = "var(--foreground)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.color = isActive ? "var(--accent)" : "var(--muted-foreground)";
-                }}
-              >
-                {label}
-                <span
-                  className="absolute left-0 -bottom-[3px] h-[1.5px] bg-[var(--accent)] transition-all duration-300"
-                  style={{ width: isActive ? "100%" : "0%" }}
-                />
-              </button>
-            );
-          })}
+          {routeLinks.map(({ label, href }) => (
+            <Link
+              key={label}
+              href={href}
+              className="font-ibm-mono text-[12px] tracking-[1.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
 
         {/* ── Desktop CTA ── */}
@@ -187,23 +171,17 @@ export default function Navbar() {
         }}
       >
         <nav className="flex flex-col px-6 py-5 gap-0">
-          {links.map(({ label, section }) => {
-            const isActive = active === section;
-            return (
-              <button
-                key={label}
-                onClick={() => { scrollTo(section); setMenuOpen(false); }}
-                className="flex items-center gap-2 w-full font-ibm-mono text-[14px] tracking-[2px] py-[14px] border-b border-[#141414] transition-colors bg-transparent border-x-0 border-t-0 cursor-pointer"
-                style={{ color: isActive ? "var(--accent)" : "var(--foreground)" }}
-              >
-                <span
-                  className="w-[4px] h-[4px] rounded-full shrink-0 transition-colors"
-                  style={{ background: isActive ? "var(--accent)" : "var(--border)" }}
-                />
-                {label}
-              </button>
-            );
-          })}
+          {routeLinks.map(({ label, href }) => (
+            <Link
+              key={label}
+              href={href}
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2 w-full font-ibm-mono text-[14px] tracking-[2px] py-[14px] border-b border-[#141414] text-[var(--foreground)]"
+            >
+              <span className="w-[4px] h-[4px] rounded-full bg-[var(--border)] shrink-0" />
+              {label}
+            </Link>
+          ))}
           <div className="flex flex-col gap-[10px] pt-5">
             {user ? (
               <>
