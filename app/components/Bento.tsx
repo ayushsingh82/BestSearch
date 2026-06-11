@@ -2,7 +2,7 @@ import SectionHeader from "./SectionHeader";
 
 export default function Bento() {
   return (
-    <section className="flex flex-col w-full bg-[var(--card)] py-16 px-6 md:py-[100px] md:px-[120px] gap-10 md:gap-[48px]">
+    <section className="flex flex-col w-full bg-[var(--background)] py-16 px-6 md:py-[100px] md:px-[120px] gap-10 md:gap-[48px]">
       <SectionHeader
         label="[05] // CAPABILITIES"
         title={"EVERY TOOL\nGEO DEMANDS."}
@@ -13,7 +13,7 @@ export default function Bento() {
         {/* Row 1 */}
         <div className="flex flex-col md:flex-row w-full gap-[2px]">
           {/* Bento A */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--secondary)] border-2 border-[var(--accent)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--card)] border-2 border-[var(--accent)] w-full md:flex-1">
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[01]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
               {"MULTI-ENGINE\nCOVERAGE"}
@@ -27,7 +27,7 @@ export default function Bento() {
           </div>
 
           {/* Bento B */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--secondary)] border border-[var(--border)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--background)] border border-[var(--border)] w-full md:flex-1">
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[02]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
               {"CITATION\nAUTHORITY"}
@@ -38,7 +38,7 @@ export default function Bento() {
           </div>
 
           {/* Bento C */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--background)] border border-[var(--border)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--card)] border border-[var(--border)] w-full md:flex-1">
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[03]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
               {"AI TRAFFIC\nBLUEPRINT"}
@@ -55,7 +55,7 @@ export default function Bento() {
         {/* Row 2 */}
         <div className="flex flex-col md:flex-row w-full gap-[2px]">
           {/* Bento D */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--secondary)] border border-[var(--border)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--background)] border border-[var(--border)] w-full md:flex-1">
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[04]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
               {"5M+ PROMPT\nLIBRARY"}
@@ -66,7 +66,7 @@ export default function Bento() {
           </div>
 
           {/* Bento E */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--secondary)] border-2 border-[var(--accent)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--card)] border-2 border-[var(--accent)] w-full md:flex-1">
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[05]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
               {"COMPETITOR\nBATTLEMAP"}
@@ -81,6 +81,7 @@ export default function Bento() {
 
           {/* Bento F */}
           <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--background)] border border-[var(--border)] w-full md:flex-1">
+
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[06]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
               {"TRAFFIC IMPACT\nANALYTICS"}
