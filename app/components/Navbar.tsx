@@ -10,6 +10,7 @@ const links: { label: string; section: string }[] = [];
 
 const routeLinks = [
   { label: "DASHBOARD", href: "/dashboard" },
+  { label: "AEO", href: "/aeo" },
 ];
 
 function SunIcon() {
