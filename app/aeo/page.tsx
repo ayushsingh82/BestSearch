@@ -98,7 +98,8 @@ export default function AeoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--background)] px-6 md:px-[120px] py-16">
+    <main className="min-h-screen bg-[var(--background)] pt-[60px]">
+      <div className="max-w-[900px] mx-auto px-6 py-12 md:px-[48px]">
 
       {/* Header */}
       <div className="flex flex-col gap-2 mb-12">
@@ -387,6 +388,7 @@ export default function AeoPage() {
             )}
           </div>
         )}
+      </div>
       </div>
     </main>
   );

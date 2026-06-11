@@ -8,7 +8,6 @@ import Comparison from "./components/Comparison";
 import Showcase from "./components/Showcase";
 import FAQ from "./components/FAQ";
 import Pricing from "./components/Pricing";
-import Footer from "./components/Footer";
 
 export default function Home() {
   return (
@@ -23,7 +22,6 @@ export default function Home() {
       <Showcase />
       <FAQ />
       <Pricing />
-      <Footer />
     </main>
   );
 }

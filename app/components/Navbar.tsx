@@ -125,7 +125,17 @@ export default function Navbar() {
 
         {/* ── Logo ── */}
         <Link href="/" className="flex items-center gap-[10px] shrink-0 group">
-          <span className="w-[10px] h-[10px] bg-[var(--accent)] group-hover:scale-110 transition-transform" />
+          <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" className="group-hover:scale-105 transition-transform">
+            {/* Rounded square base like Telegram */}
+            <rect width="34" height="34" rx="9" fill="var(--accent)" />
+            {/* Paper-plane / send arrow — clean Telegram style */}
+            <path d="M6 17L28 8L19 28L16 21L6 17Z" fill="white" />
+            <path d="M16 21L17.5 19.5L19 28L16 21Z" fill="white" opacity="0.55" />
+            {/* Search lens — small, bottom-right corner of the arrow */}
+            <circle cx="22.5" cy="22.5" r="4" fill="var(--accent)" />
+            <circle cx="22.5" cy="22.5" r="2.6" fill="none" stroke="white" strokeWidth="1.5" />
+            <line x1="24.3" y1="24.3" x2="26" y2="26" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
           <span className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[2.5px]">
             BestSearch
           </span>
