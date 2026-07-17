@@ -37,6 +37,7 @@ const ENGINE_OPTIONS = [
   { value: "openai", label: "GPT-4o mini" },
   { value: "gemini", label: "Gemini" },
   { value: "claude", label: "Claude" },
+  { value: "chatgpt_search", label: "ChatGPT (search)" },
 ] as const;
 
 type TabId = string;
@@ -1341,6 +1342,7 @@ const ENGINE_LABEL_MAP: Record<string, string> = {
   openai: "GPT-4o mini",
   gemini: "Gemini",
   claude: "Claude",
+  chatgpt_search: "ChatGPT (search)",
 };
 
 const EFFORT_COLOR: Record<string, string> = {
