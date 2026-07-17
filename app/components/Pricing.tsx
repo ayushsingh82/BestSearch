@@ -10,6 +10,8 @@ interface PricingCardProps {
   nameColor?: string;
   price: string;
   priceColor?: string;
+  priceSuffix?: string;
+  blurb?: string;
   btnLabel: string;
   btnLabelColor?: string;
   bgColor?: string;
@@ -33,6 +35,8 @@ function PricingCard({
   nameColor = "var(--foreground)",
   price,
   priceColor = "var(--foreground)",
+  priceSuffix = "/MO",
+  blurb,
   btnLabel,
   btnLabelColor = "var(--muted-foreground)",
   bgColor = "var(--card)",
@@ -65,11 +69,16 @@ function PricingCard({
         {name}
       </span>
       <div className="flex items-end gap-[4px]">
-        <span className="font-grotesk text-[48px] font-bold tracking-[-2px] leading-none" style={{ color: priceColor }}>
+        <span className="font-grotesk text-[40px] font-bold tracking-[-2px] leading-none" style={{ color: priceColor }}>
           {price}
         </span>
-        <span className="font-ibm-mono text-[13px] text-[var(--foreground)]/70 tracking-[1px] mb-[6px]">/MO</span>
+        {priceSuffix && (
+          <span className="font-ibm-mono text-[13px] text-[var(--foreground)]/70 tracking-[1px] mb-[6px]">{priceSuffix}</span>
+        )}
       </div>
+      {blurb && (
+        <p className="font-ibm-mono text-[11px] text-[var(--foreground)]/60 tracking-[1px] -mt-6">{blurb}</p>
+      )}
 
       {/* Feature list */}
       <div className="flex flex-col gap-[10px]" style={{ borderTop: `1px solid ${borderColor}` }}>
@@ -108,36 +117,32 @@ function PricingCard({
   );
 }
 
-const BUILDER_FEATURES = [
-  { label: "MULTI-ENGINE COVERAGE", included: true },
-  { label: "5M+ PROMPT LIBRARY", included: true },
-  { label: "AI VISIBILITY SCORE", included: true },
-  { label: "CITATION TRACKING", included: true },
-  { label: "CRAWLER DETECTION", included: false },
-  { label: "COMPETITOR BATTLEMAP", included: false },
-  { label: "GA4 INTEGRATION", included: false },
-  { label: "API ACCESS", included: false },
-];
-
-const ARCHITECT_FEATURES = [
+const FREE_FEATURES = [
+  { label: "3 SCANS / MONTH", included: true },
   { label: "ALL 5 AI ENGINES", included: true },
-  { label: "5M+ PROMPT LIBRARY", included: true },
-  { label: "AI VISIBILITY SCORE™", included: true },
-  { label: "TRAFFIC IMPACT ANALYTICS", included: true },
-  { label: "CITATION AUTHORITY TRACKING", included: true },
-  { label: "COMPETITOR BATTLEMAP", included: true },
-  { label: "GA4 + CRAWLER LOGS", included: false },
+  { label: "CITATION TRACKING", included: true },
+  { label: "GEO RECOMMENDATIONS", included: true },
+  { label: "UNLIMITED SCANS", included: false },
   { label: "API ACCESS", included: false },
 ];
 
-const SYSTEM_FEATURES = [
-  { label: "UNLIMITED ENGINES", included: true },
+// Starter and Pro unlock the same feature set today — the only code-enforced
+// difference between paid plans is unlimited scans vs the free-tier quota.
+const PAID_FEATURES = [
+  { label: "UNLIMITED SCANS", included: true },
+  { label: "ALL 5 AI ENGINES", included: true },
+  { label: "CITATION URLS + GAP DOMAINS", included: true },
+  { label: "WHY-MISSING DIAGNOSIS", included: true },
+  { label: "GEO RECOMMENDATIONS", included: true },
+  { label: "SLACK ALERTS + CSV EXPORT", included: true },
+  { label: "API ACCESS", included: false },
+];
+
+const ENTERPRISE_FEATURES = [
+  { label: "EVERYTHING IN PRO", included: true },
   { label: "DEDICATED SUPPORT", included: true },
-  { label: "FULL ANALYTICS SUITE", included: true },
   { label: "CUSTOM INTEGRATIONS", included: true },
   { label: "TEAM SEATS", included: true },
-  { label: "PRIORITY RENDERING", included: true },
-  { label: "API ACCESS", included: true },
   { label: "SLA", included: true },
 ];
 
@@ -175,7 +180,7 @@ export default function Pricing() {
     <section id="pricing" className="flex flex-col w-full bg-[var(--background)] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
       <SectionHeader
         label="[09] // PRICING"
-        title={"FROM €89/MONTH.\n7-DAY FREE TRIAL."}
+        title={"START FREE.\nUPGRADE WHEN READY."}
       />
 
       {error && (
@@ -186,11 +191,25 @@ export default function Pricing() {
 
       <div className="flex flex-col md:flex-row w-full gap-[2px]">
         <PricingCard
-          tier="STARTER"
+          tier="FREE"
           name="GEO ESSENTIALS"
-          price="€89"
+          price="$0"
+          blurb="No credit card required."
+          btnLabel="Start Free →"
+          features={FREE_FEATURES}
+          accentColor="var(--foreground)"
+          onClick={() => {
+            window.location.href = "/dashboard";
+          }}
+        />
+        <PricingCard
+          tier="STARTER"
+          name="STARTER"
+          price="See pricing"
+          priceSuffix=""
+          blurb="For individuals & small brands."
           btnLabel="Get Started →"
-          features={BUILDER_FEATURES}
+          features={PAID_FEATURES}
           accentColor="var(--foreground)"
           onClick={() => startCheckout("starter")}
           loading={loadingPlan === "starter"}
@@ -202,8 +221,10 @@ export default function Pricing() {
           tierBorderColor="var(--accent)"
           name="PRO"
           nameColor="var(--accent)"
-          price="€89"
+          price="See pricing"
+          priceSuffix=""
           priceColor="var(--accent)"
+          blurb="For teams & agencies managing multiple brands."
           btnLabel="Get Started →"
           btnLabelColor="var(--background)"
           bgColor="var(--card)"
@@ -211,7 +232,7 @@ export default function Pricing() {
           borderWidth={2}
           btnBg="var(--accent)"
           btnBorderColor="transparent"
-          features={ARCHITECT_FEATURES}
+          features={PAID_FEATURES}
           accentColor="var(--accent)"
           onClick={() => startCheckout("pro")}
           loading={loadingPlan === "pro"}
@@ -222,10 +243,11 @@ export default function Pricing() {
           tierBorderColor="var(--accent)"
           name="TEAM"
           price="Custom"
+          priceSuffix=""
           btnLabel="CONTACT SALES"
           btnLabelColor="var(--accent)"
           btnBorderColor="var(--accent)"
-          features={SYSTEM_FEATURES}
+          features={ENTERPRISE_FEATURES}
           accentColor="var(--accent)"
           onClick={() => {
             window.location.href = "mailto:sales@bestsearch.ai?subject=Enterprise%20plan";
