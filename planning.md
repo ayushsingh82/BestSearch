@@ -80,7 +80,7 @@ Recommendations alone aren't enough — we want to charge for execution.
 | Feature | Status | Notes |
 |---------|--------|-------|
 | DONE — Add Claude (Anthropic) as a 4th engine | `lib/engines/claude.ts` using `claude-haiku-4-5-20251001`. Requires `ANTHROPIC_API_KEY`. Full GEO levers + missing diagnosis added. |
-| TODO — Add ChatGPT search (browse mode) as separate engine | Different answers than no‑browse GPT — important. |
+| DONE — Add ChatGPT search (browse mode) as a 5th engine | `lib/engines/chatgptSearch.ts` — gpt-4o-mini + Responses API `web_search` tool. Returns real citation URLs like Perplexity. Reuses `OPENAI_API_KEY`, no new env var. Wired into dashboard engine picker as `chatgpt_search`. |
 | TODO — Add Google AI Overviews scraping | Where most consumers will actually see AI answers. |
 | TODO — Authority‑weighted scoring (cite domain DA, not just engine) | Better global score. |
 | TODO — Geo‑aware scanning (auto‑expand by city / neighborhood) | Local search is most of the demand. |
@@ -108,6 +108,8 @@ Recommendations alone aren't enough — we want to charge for execution.
 | DONE — Name normalization improvements | `lib/keywordInsights.ts` — strips leading "The", strips common suffixes (LLC, Inc, Restaurant, Cafe, etc.) before comparison. |
 | DONE — Cache scan results for the same query within a TTL (24h) | `lib/scanCache.ts` — in-memory Map keyed by `query::engines_sorted`. Cache hit skips quota decrement. `force_refresh` param bypasses cache. |
 | IDEA — Move scoring to a Postgres function / materialized view | If scan history grows large. |
+| DONE — Landing page copy audit: removed fictional feature claims + duplicate pricing bug | Marketing copy advertised GA4 integration, a "Copilot" 6th engine, a "5M+ prompt library", GPTBot/Claudebot detection, and a real-time "Competitor Battlemap" — none built. `Pricing.tsx` also showed the identical €89/mo on both Starter and Pro. Replaced with real shipped features and dropped fabricated prices. See `md/progress.md` 2026-07-17 entry. |
+| TODO — Delete orphaned `lib/geo/` directory + dead top-level files | `lib/geo/*` (6 files) is unwired leftover from an incomplete refactor — nothing outside it imports from it. Also `lib/queryGenerator.ts`, `lib/analyze.ts`, `lib/scoring.ts`, `lib/consensus.ts` are unused, superseded by their current equivalents. Flagged, not yet deleted — confirm before removing. |
 
 ---
 
