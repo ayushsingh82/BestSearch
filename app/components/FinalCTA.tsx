@@ -14,12 +14,12 @@ export default function FinalCTA() {
 
       {/* Title */}
       <h2 className="font-grotesk text-[44px] md:text-[80px] font-bold text-[var(--foreground)] tracking-[-2px] leading-none text-center w-full max-w-[1000px] whitespace-pre-line">
-        <GlitchText text={"FROM €89/MONTH.\n7-DAY FREE TRIAL."} speed={40} delay={200} />
+        <GlitchText text={"START FREE.\n3 SCANS/MONTH."} speed={40} delay={200} />
       </h2>
 
       {/* Subtitle */}
       <p className="font-ibm-mono text-[10px] md:text-[14px] text-[var(--muted-foreground)] tracking-[0.5px] md:tracking-[2px] text-center text-pretty w-full max-w-[700px] px-2">
-        <GlitchText text="SCALE AI VISIBILITY. TRACK, ANALYZE, OPTIMIZE. NO CREDIT CARD REQUIRED." speed={20} delay={450} />
+        <GlitchText text="TRACK, DIAGNOSE, OUTRANK. NO CREDIT CARD REQUIRED." speed={20} delay={450} />
       </p>
 
       {/* CTAs */}

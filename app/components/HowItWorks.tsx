@@ -54,7 +54,7 @@ export default function HowItWorks() {
         <StepCard
           number="02"
           title={"We Scan\n5 AI Engines"}
-          description="Every variation runs across ChatGPT, Perplexity, Gemini, Claude, and Copilot. We extract every brand mentioned in every response."
+          description="Every variation runs across Perplexity, ChatGPT (chat + search), Gemini, and Claude — five engines per scan. We extract every brand mentioned in every response."
           bgColor="var(--secondary)"
           borderColor="var(--accent)"
           borderWidth={1}

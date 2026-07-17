@@ -1,8 +1,8 @@
 const stats = [
-    { value: "5M+", label: "PROMPT LIBRARY", border: true },
     { value: "5", label: "AI ENGINES", border: true },
-    { value: "100%", label: "CITATION TRACKING", border: true },
-    { value: "€89", label: "FROM /MO", border: false },
+    { value: "15", label: "INTENT VARIATIONS / SCAN", border: true },
+    { value: "3", label: "FREE SCANS / MONTH", border: true },
+    { value: "$0", label: "TO START", border: false },
   ];
   
   export default function Stats() {

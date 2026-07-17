@@ -1,11 +1,11 @@
 import SectionHeader from "./SectionHeader";
 
 const rows = [
-  { feature: "MULTI-ENGINE COVERAGE", pc: "[✓]", figma: "[✗]", sketch: "[✗]", framer: "[✗]" },
-  { feature: "5M+ PROMPT LIBRARY", pc: "[✓]", figma: "[—]", sketch: "[—]", framer: "[—]" },
-  { feature: "CITATION AUTHORITY TRACKING", pc: "[✓]", figma: "[✗]", sketch: "[✗]", framer: "[—]" },
-  { feature: "AI TRAFFIC BLUEPRINT", pc: "[✓]", figma: "[✗]", sketch: "[✗]", framer: "[✗]" },
-  { feature: "COMPETITOR BATTLEMAP", pc: "[✓]", figma: "[—]", sketch: "[—]", framer: "[✗]" },
+  { feature: "MULTI-ENGINE COVERAGE (5)", pc: "[✓]", figma: "[—]", sketch: "[✓]", framer: "[✗]" },
+  { feature: "CITATION URL + GAP DOMAINS", pc: "[✓]", figma: "[✗]", sketch: "[—]", framer: "[✗]" },
+  { feature: "PER-ENGINE ROOT-CAUSE DIAGNOSIS", pc: "[✓]", figma: "[✗]", sketch: "[✗]", framer: "[✗]" },
+  { feature: "PURE GEO, NO SEO-SUITE BLOAT", pc: "[✓]", figma: "[✗]", sketch: "[✓]", framer: "[✗]" },
+  { feature: "SELF-SERVE FREEMIUM", pc: "[✓]", figma: "[✓]", sketch: "[✗]", framer: "[—]" },
 ];
 
 function cellStyle(val: string) {
@@ -25,8 +25,8 @@ export default function Comparison() {
     <section id="comparison" className="flex flex-col w-full bg-[var(--background)] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
       <SectionHeader
         label="[06] // VS. THE REST"
-        title={"WHY BESTSEARCH\nDOMINATES GEO."}
-        subtitle="MULTI-ENGINE COVERAGE. 5M+ PROMPTS. CITATION TRACKING. AI TRAFFIC BLUEPRINT. COMPETITOR BATTLEMAP."
+        title={"GEO AS THE\nCORE PRODUCT."}
+        subtitle="MOST GEO TOOLS ARE ONE TAB INSIDE A BROADER SEO SUITE, OR TRACK MENTIONS WITHOUT EXPLAINING WHY YOU'RE MISSING. WE DO NEITHER."
       />
 
       {/* Desktop table */}
@@ -39,7 +39,7 @@ export default function Comparison() {
           <div className="flex items-center flex-1 px-[32px] bg-[var(--secondary)] border-r border-r-[var(--border)]">
             <span className="font-grotesk text-[11px] font-bold text-[var(--accent)] tracking-[2px]">BESTSEARCH</span>
           </div>
-          {["FIGMA", "SKETCH", "FRAMER"].map((tool, i) => (
+          {["NOVELTY SEO", "PEEC AI", "DIY / SHEETS"].map((tool, i) => (
             <div key={tool} className={`flex items-center flex-1 px-[32px] ${i < 2 ? "border-r border-r-[var(--border)]" : ""}`}>
               <span className="font-grotesk text-[11px] font-bold text-muted-foreground tracking-[2px]">{tool}</span>
             </div>
@@ -75,10 +75,10 @@ export default function Comparison() {
             <span className="font-grotesk text-[9px] font-bold text-[var(--accent)] tracking-[1px]">BS</span>
           </div>
           <div className="px-2 py-3">
-            <span className="font-grotesk text-[9px] font-bold text-muted-foreground tracking-[1px]">FIG</span>
+            <span className="font-grotesk text-[9px] font-bold text-muted-foreground tracking-[1px]">NSEO</span>
           </div>
           <div className="px-2 py-3">
-            <span className="font-grotesk text-[9px] font-bold text-muted-foreground tracking-[1px]">SKT</span>
+            <span className="font-grotesk text-[9px] font-bold text-muted-foreground tracking-[1px]">PEEC</span>
           </div>
         </div>
         {rows.map((row, i) => (

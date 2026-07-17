@@ -19,7 +19,7 @@ export default function Bento() {
               {"MULTI-ENGINE\nCOVERAGE"}
             </h3>
             <p className="font-ibm-mono text-[12px] text-muted-foreground tracking-[1px] leading-[1.6]">
-              ONE SCAN HITS CHATGPT, PERPLEXITY, GEMINI, CLAUDE, AND COPILOT. SEE HOW YOU RANK ON EACH ENGINE SIDE BY SIDE.
+              ONE SCAN HITS PERPLEXITY, CHATGPT (CHAT + SEARCH), GEMINI, AND CLAUDE. SEE HOW YOU RANK ON EACH ENGINE SIDE BY SIDE.
             </p>
             <div className="flex items-center justify-center h-[28px] px-[12px] bg-[var(--accent)] w-fit">
               <span className="font-ibm-mono text-[10px] font-bold text-[var(--background)] tracking-[2px]">[LIVE]</span>
@@ -41,10 +41,10 @@ export default function Bento() {
           <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--card)] border border-[var(--border)] w-full md:flex-1">
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[03]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
-              {"AI TRAFFIC\nBLUEPRINT"}
+              {"WHY AM I\nMISSING?"}
             </h3>
             <p className="font-ibm-mono text-[12px] text-muted-foreground tracking-[1px] leading-[1.6]">
-              GA4 INTEGRATION + CRAWLER LOGS. PRECISE AI-DRIVEN REVENUE ATTRIBUTION. REAL INSIGHTS.
+              PER-ENGINE ROOT-CAUSE DIAGNOSIS: KNOWLEDGE CUTOFF, ENTITY DISAMBIGUATION, AUTHORITY GAP. NOT JUST THAT YOU&apos;RE MISSING — WHY.
             </p>
             <div className="flex items-center justify-center h-[28px] px-[12px] bg-[var(--card)] border border-[var(--accent)] w-fit">
               <span className="font-ibm-mono text-[10px] font-bold text-[var(--accent)] tracking-[2px]">[OPEN]</span>
@@ -58,10 +58,10 @@ export default function Bento() {
           <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--background)] border border-[var(--border)] w-full md:flex-1">
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[04]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
-              {"5M+ PROMPT\nLIBRARY"}
+              {"15 INTENT\nVARIATIONS"}
             </h3>
             <p className="font-ibm-mono text-[12px] text-muted-foreground tracking-[1px] leading-[1.6]">
-              INDUSTRY-SPECIFIC QUERIES. ENTERPRISE-GRADE VISIBILITY TESTING. UNLOCK REAL AI QUERIES.
+              EVERY QUERY EXPANDS INTO 15 COMMERCIAL, COMPARISON, LOCAL, REVIEW, AND LIST-INTENT VARIATIONS — AUTOMATICALLY, EVERY SCAN.
             </p>
           </div>
 
@@ -69,10 +69,10 @@ export default function Bento() {
           <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--card)] border-2 border-[var(--accent)] w-full md:flex-1">
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[05]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
-              {"COMPETITOR\nBATTLEMAP"}
+              {"GLOBAL +\nCONSENSUS SCORE"}
             </h3>
             <p className="font-ibm-mono text-[12px] text-muted-foreground tracking-[1px] leading-[1.6]">
-              SEE RIVALS' AI RANKINGS CHANGE IN REAL-TIME. STEAL THEIR PLAYBOOK. WIN THE AI SEARCH ERA.
+              A WEIGHTED GLOBAL LEADERBOARD PLUS A CONSENSUS SCORE THAT REWARDS ENTITIES EVERY ENGINE AGREES ON.
             </p>
             <div className="flex items-center justify-center h-[28px] px-[12px] bg-[var(--card)] border border-[var(--accent)] w-fit">
               <span className="font-ibm-mono text-[10px] font-bold text-[var(--accent)] tracking-[2px]">[LIVE]</span>
@@ -84,10 +84,10 @@ export default function Bento() {
 
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[06]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
-              {"TRAFFIC IMPACT\nANALYTICS"}
+              {"VOLATILITY\nTRACKING"}
             </h3>
             <p className="font-ibm-mono text-[12px] text-muted-foreground tracking-[1px] leading-[1.6]">
-              AI REFERRAL TRAFFIC. GPTBOT, CLAUDEBOT DETECTION. CORRELATE WITH REVENUE. REAL INSIGHTS.
+              TOP-3 RANK VARIANCE ACROSS YOUR LAST 5 SCANS. KNOW IF YOUR VISIBILITY IS STABLE OR SWINGING BEFORE IT SURPRISES YOU.
             </p>
           </div>
         </div>

@@ -113,7 +113,7 @@ export default function Hero() {
 
       <div className="h-6 md:h-[24px]" />
       <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[2px] text-center">
-        7-day free trial // No credit card required // 5 AI engines
+        3 free scans/month // No credit card required // 5 AI engines
       </p>
 
       <div className="h-12 md:h-[64px]" />
