@@ -49,6 +49,20 @@ function IconPlaybook() {
   );
 }
 
+function IconReddit() {
+  return (
+    <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" fill="var(--accent)" opacity="0.12" />
+      <circle cx="20" cy="22" r="10" stroke="var(--accent)" strokeWidth="1.6" />
+      <circle cx="15.5" cy="22" r="1.8" fill="var(--accent)" />
+      <circle cx="24.5" cy="22" r="1.8" fill="var(--accent)" />
+      <path d="M15 26 Q20 29.5 25 26" stroke="var(--accent)" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      <line x1="20" y1="12" x2="20" y2="7" stroke="var(--accent)" strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
+      <circle cx="20" cy="6" r="2" stroke="var(--accent)" strokeWidth="1.4" opacity="0.7" />
+    </svg>
+  );
+}
+
 interface FeatureCardProps {
   icon: ReactNode;
   title: string;
@@ -58,6 +72,7 @@ interface FeatureCardProps {
   tagHref?: string;
   bgColor?: string;
   borderColor?: string;
+  disabled?: boolean;
 }
 
 function FeatureCard({
@@ -69,6 +84,7 @@ function FeatureCard({
   tagHref,
   bgColor = "var(--card)",
   borderColor = "var(--border)",
+  disabled = false,
 }: FeatureCardProps) {
   const tagEl = (
     <span className="font-ibm-mono text-[11px] tracking-[2px]" style={{ color: tagColor }}>
@@ -77,7 +93,9 @@ function FeatureCard({
   );
   return (
     <div
-      className="flex flex-col gap-5 p-8 md:p-[32px] border w-full md:flex-1 md:h-[320px] bg-[var(--feature-bg)] hover:bg-[var(--accent)] transition-colors duration-200"
+      className={`flex flex-col gap-5 p-8 md:p-[32px] border w-full md:h-[320px] bg-[var(--feature-bg)] transition-colors duration-200 ${
+        disabled ? "opacity-70" : "hover:bg-[var(--accent)]"
+      }`}
       style={{ "--feature-bg": bgColor, borderColor } as CSSProperties}
     >
       <div className="shrink-0">{icon}</div>
@@ -115,7 +133,7 @@ export default function Features() {
         subtitle="EVERYTHING YOU NEED TO WIN THE AI SEARCH ERA — IN ONE DASHBOARD."
       />
 
-      <div className="flex flex-col md:flex-row w-full gap-[2px]">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 w-full gap-[2px]">
         <FeatureCard
           icon={<IconTrack />}
           title="Multi-Engine Tracking"
@@ -143,6 +161,16 @@ export default function Features() {
           tagColor="var(--accent)"
           borderColor="var(--accent)"
           tagHref="/dashboard"
+        />
+        <FeatureCard
+          icon={<IconReddit />}
+          title="Reddit Marketing"
+          description="Find and join the Reddit conversations your buyers are already having — surfaced threads, suggested replies, and community fit scoring."
+          tag="Coming Soon"
+          tagColor="var(--muted-foreground)"
+          bgColor="var(--card)"
+          borderColor="var(--border)"
+          disabled
         />
       </div>
     </section>

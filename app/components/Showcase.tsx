@@ -3,6 +3,99 @@
 import { useState } from "react";
 import SectionHeader from "./SectionHeader";
 
+function TrendVisual() {
+  return (
+    <svg viewBox="0 0 220 100" className="w-full h-full" preserveAspectRatio="none">
+      <line x1="0" y1="25" x2="220" y2="25" stroke="var(--border)" strokeWidth="1" />
+      <line x1="0" y1="50" x2="220" y2="50" stroke="var(--border)" strokeWidth="1" />
+      <line x1="0" y1="75" x2="220" y2="75" stroke="var(--border)" strokeWidth="1" />
+      <path
+        d="M0,85 L30,78 L60,70 L90,60 L120,48 L150,38 L180,22 L220,10"
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M0,85 L30,78 L60,70 L90,60 L120,48 L150,38 L180,22 L220,10 L220,100 L0,100 Z"
+        fill="var(--accent)"
+        opacity="0.12"
+      />
+      <circle cx="220" cy="10" r="4" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+function BarCompareVisual() {
+  const bars = [
+    { label: "PPLX", h: 55 },
+    { label: "GPT", h: 82 },
+    { label: "GEM", h: 40 },
+    { label: "CLD", h: 65 },
+  ];
+  return (
+    <svg viewBox="0 0 220 100" className="w-full h-full" preserveAspectRatio="none">
+      <line x1="0" y1="95" x2="220" y2="95" stroke="var(--border)" strokeWidth="1" />
+      {bars.map((b, i) => (
+        <g key={b.label}>
+          <rect
+            x={20 + i * 50}
+            y={95 - b.h}
+            width="28"
+            height={b.h}
+            fill={i === 1 ? "var(--accent)" : "var(--accent)"}
+            opacity={i === 1 ? 1 : 0.35}
+          />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function LeaderboardVisual() {
+  const rows = [0.9, 0.7, 0.5, 0.3];
+  return (
+    <svg viewBox="0 0 220 100" className="w-full h-full" preserveAspectRatio="none">
+      {rows.map((w, i) => (
+        <g key={i}>
+          <rect x="0" y={i * 25 + 4} width="220" height="16" fill="var(--border)" opacity="0.3" />
+          <rect x="0" y={i * 25 + 4} width={220 * w} height="16" fill="var(--accent)" opacity={i === 0 ? 1 : 0.5} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function RadialVisual() {
+  const segments = [
+    { color: "var(--accent)", dash: 90, offset: 0 },
+    { color: "var(--foreground)", dash: 60, offset: 90 },
+    { color: "var(--muted-foreground)", dash: 50, offset: 150 },
+    { color: "var(--border)", dash: 51.68, offset: 200 },
+  ];
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 100 100" className="w-[100px] h-[100px] mx-auto">
+      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--border)" strokeWidth="12" opacity="0.25" />
+      {segments.map((s, i) => (
+        <circle
+          key={i}
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          stroke={s.color}
+          strokeWidth="12"
+          strokeDasharray={`${(s.dash / 100) * c} ${c}`}
+          strokeDashoffset={-((s.offset / 100) * c)}
+          transform="rotate(-90 50 50)"
+        />
+      ))}
+    </svg>
+  );
+}
+
 const slides = [
   {
     tag: "[GEO WIN]",
@@ -15,6 +108,7 @@ const slides = [
     border: "var(--border)",
     bg: "var(--secondary)",
     tagBorder: "",
+    Visual: TrendVisual,
   },
   {
     tag: "[ECOMMERCE]",
@@ -27,6 +121,7 @@ const slides = [
     border: "var(--accent)",
     bg: "var(--card)",
     tagBorder: "var(--accent)",
+    Visual: BarCompareVisual,
   },
   {
     tag: "[AGENCY PLAYBOOK]",
@@ -39,6 +134,7 @@ const slides = [
     border: "var(--border)",
     bg: "var(--background)",
     tagBorder: "var(--accent)",
+    Visual: LeaderboardVisual,
   },
   {
     tag: "[ENTERPRISE]",
@@ -51,6 +147,7 @@ const slides = [
     border: "var(--border)",
     bg: "var(--secondary)",
     tagBorder: "",
+    Visual: RadialVisual,
   },
 ];
 
@@ -93,8 +190,8 @@ export default function Showcase() {
           className="flex flex-col gap-5 p-6 border-2 w-full"
           style={{ backgroundColor: slide.bg, borderColor: slide.border }}
         >
-          <div className="flex items-center justify-center h-[160px] bg-[var(--secondary)] border border-[var(--border)]">
-            <span className="font-ibm-mono text-[11px] text-muted-foreground/70 tracking-[2px]">[SCREENSHOT]</span>
+          <div className="flex items-center justify-center h-[160px] p-6 bg-[var(--secondary)] border border-[var(--border)]">
+            <slide.Visual />
           </div>
           <div className="flex items-center justify-between w-full">
             <div
@@ -128,8 +225,8 @@ export default function Showcase() {
             className="flex flex-col gap-[24px] p-[40px] h-[412px] w-[560px] shrink-0 border-2"
             style={{ backgroundColor: s.bg, borderColor: s.border }}
           >
-            <div className="flex items-center justify-center h-[200px] bg-[var(--secondary)] border border-[var(--border)]">
-              <span className="font-ibm-mono text-[11px] text-muted-foreground/70 tracking-[2px]">[SCREENSHOT]</span>
+            <div className="flex items-center justify-center h-[200px] p-8 bg-[var(--secondary)] border border-[var(--border)]">
+              <s.Visual />
             </div>
             <div className="flex items-center justify-between w-full">
               <div
