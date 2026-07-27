@@ -8,10 +8,7 @@ import type { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 
 const links: { label: string; section: string }[] = [];
 
-const routeLinks = [
-  { label: "DASHBOARD", href: "/dashboard" },
-  { label: "AEO", href: "/aeo" },
-];
+const routeLinks: { label: string; href: string }[] = [];
 
 function SunIcon() {
   return (
@@ -183,20 +180,12 @@ export default function Navbar() {
               </button>
             </>
           ) : (
-            <>
-              <Link
-                href="/login"
-                className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 tracking-[1.5px] hover:text-[var(--foreground)] transition-colors"
-              >
-                LOG IN
-              </Link>
-              <Link
-                href="/login"
-                className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:bg-[var(--foreground)] transition-colors"
-              >
-                Get Started
-              </Link>
-            </>
+            <Link
+              href="/dashboard"
+              className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:bg-[var(--foreground)] transition-colors"
+            >
+              Get Started
+            </Link>
           )}
         </div>
 
@@ -266,16 +255,13 @@ export default function Navbar() {
                 </button>
               </>
             ) : (
-              <>
-                <Link href="/login" className="font-ibm-mono text-[14px] text-[var(--foreground)]/80 tracking-[1.5px]" onClick={() => setMenuOpen(false)}>LOG IN</Link>
-                <Link
-                  href="/login"
-                  className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Get Started
-                </Link>
-              </>
+              <Link
+                href="/dashboard"
+                className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
+                onClick={() => setMenuOpen(false)}
+              >
+                Get Started
+              </Link>
             )}
           </div>
         </nav>
