@@ -174,15 +174,17 @@ export async function POST(req: Request) {
           scanId = newScanId;
           for (const engine of engines as string[]) {
             const leaderboard = enginesLeaderboards[engine] ?? [];
-            const rawResponses = responses
-              .filter((r) => r.engine === engine)
-              .map((r) => r.ai_response);
+            const engineResponses = responses.filter((r) => r.engine === engine);
+            const rawResponses = engineResponses.map((r) => r.ai_response);
+            // Parallel array to raw_responses — citations[i] belongs to raw_responses[i].
+            const citations = engineResponses.map((r) => r.citations ?? []);
             const topScore = leaderboard[0]?.score ?? null;
             await supabase.from("scan_results").insert({
               scan_id: newScanId,
               engine,
               leaderboard: leaderboard as unknown as Record<string, unknown>[],
               raw_responses: rawResponses,
+              citations,
               top_score: topScore,
               total_entities: leaderboard.length,
             });

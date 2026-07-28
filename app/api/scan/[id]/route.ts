@@ -2,6 +2,7 @@ import { extractEntities } from "@/lib/entityExtractor";
 import { calculateGlobalScore } from "@/lib/globalScoring";
 import { calculateConsensusLeaderboard } from "@/lib/consensusEngine";
 import { generateQueryVariations } from "@/lib/queryExpansion";
+import { aggregateCitations } from "@/lib/geo/citationAggregator";
 import type { ScanResponse } from "@/app/api/scan/route";
 
 /**
@@ -34,7 +35,7 @@ export async function GET(
 
   const { data: rows } = await supabase
     .from("scan_results")
-    .select("engine, leaderboard, raw_responses")
+    .select("engine, leaderboard, raw_responses, citations")
     .eq("scan_id", id);
 
   const results = rows ?? [];
@@ -42,15 +43,19 @@ export async function GET(
   const engines: ScanResponse["engines"] = {};
   const resultsForScoring: { engine: string; entities: ReturnType<typeof extractEntities> }[] = [];
   const debug_responses: { query: string; engine: string; ai_response: string }[] = [];
+  const citationInputs: { engine: string; ai_response: string; citations: string[] }[] = [];
 
   for (const row of results) {
     const engine = row.engine as string;
     engines[engine] = (row.leaderboard as { name: string; score: number }[]) ?? [];
     const raw = (row.raw_responses as string[]) ?? [];
-    for (const text of raw) {
+    // citations is a parallel array to raw_responses (see app/api/scan/route.ts insert).
+    const citationsPerResponse = (row.citations as string[][]) ?? [];
+    raw.forEach((text, i) => {
       resultsForScoring.push({ engine, entities: extractEntities(text) });
       debug_responses.push({ query: scan.query, engine, ai_response: text });
-    }
+      citationInputs.push({ engine, ai_response: text, citations: citationsPerResponse[i] ?? [] });
+    });
   }
 
   const variations = generateQueryVariations(scan.query).slice(0, 12);
@@ -79,6 +84,7 @@ export async function GET(
           },
         }
       : {}),
+    citation_intelligence: aggregateCitations(citationInputs),
   };
 
   return Response.json(response);
