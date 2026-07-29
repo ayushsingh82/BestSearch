@@ -154,6 +154,23 @@ Lower priority than AEO + MCP but a natural expansion once the citation tracking
 
 ---
 
+## Phase 9 — Reddit marketing (execution track)
+
+Reddit is the single highest-weighted citation source for Perplexity (`md/engines.md`) and, per competitor scrapes, ~46–68% of cited sources for Perplexity/AI-answer generation broadly (`md/competitor_airix.md`, `md/competitor_reddgrow.md`). Closest reference products: `md/competitor_scaloom.md` (Reddit posting/warmup automation, no citation feedback loop) and `md/competitor_reddgrow.md` (scan → match → draft → cited loop, the shape to beat).
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| IDEA — Reddit thread discovery: find threads our engines already cite for target keywords | Reuses existing scan pipeline (`lib/citationAggregator.ts`) — filter cited URLs to reddit.com domains instead of building new scanning. |
+| IDEA — AI-drafted, on-brand comment generation for matched threads | Read the actual thread content before drafting (LinkDR/Scaloom/ReddGrow pattern) — no generic templates. |
+| IDEA — Human-in-the-loop approval flow before posting | Reddit-native audiences penalize obvious marketing; every competitor in this space (Scaloom, ReddGrow) treats one-click approval as the core trust mechanic, not optional. |
+| IDEA — Account warmup / ban-avoidance safeguards | Required if we post on the user's behalf at all — gradual karma-building, pacing limits per account. |
+| IDEA — Subreddit discovery + match scoring | Rank candidate subreddits by relevance to the brand/niche (Scaloom does this over 50k+ subreddits). |
+| IDEA — Post-action re-scan: did the comment/post actually get cited afterward? | **The gap every competitor leaves open** (Scaloom tracks karma/replies but never citation outcome; ReddGrow tracks citation growth but only within Reddit). Closing this loop with our existing scan pipeline is the differentiator — prove the Reddit activity moved AI visibility, not just engagement. |
+| IDEA — Chrome extension for ad-hoc commenting outside the dashboard | Lower priority; ReddGrow ships this, useful for one-off opportunistic replies. |
+| IDEA — Community management / subreddit moderation via AI + knowledge base | Further-out, retention/expansion play once a brand has its own active subreddit — not core to the citation loop. |
+
+---
+
 ## Open product questions
 
 These aren't bugs — they're decisions that change the shape of the product.
