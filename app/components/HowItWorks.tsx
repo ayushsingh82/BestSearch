@@ -20,16 +20,16 @@ function StepCard({
 }: StepCardProps) {
   return (
     <div
-      className="flex flex-col gap-4 p-8 md:p-[40px] border w-full md:flex-1 min-w-0 overflow-hidden min-h-[260px] bg-[var(--step-bg)] hover:bg-[var(--accent)] transition-colors duration-200"
+      className="group flex flex-col gap-4 p-8 md:p-[40px] border w-full md:flex-1 min-w-0 overflow-hidden min-h-[260px] bg-[var(--step-bg)] hover:bg-[var(--accent)] transition-colors duration-200"
       style={{ "--step-bg": bgColor, borderColor, borderWidth } as CSSProperties}
     >
-      <span className="font-grotesk text-[48px] font-bold text-[var(--accent)] tracking-[-2px] shrink-0">
+      <span className="font-grotesk text-[48px] font-bold text-[var(--accent)] group-hover:text-[var(--accent-foreground)] tracking-[-2px] shrink-0 transition-colors duration-200">
         {number}
       </span>
-      <h3 className="font-grotesk text-[20px] font-bold text-foreground tracking-[1px] leading-[1.2] whitespace-pre-line break-words min-h-0">
+      <h3 className="font-grotesk text-[20px] font-bold text-foreground group-hover:text-[var(--accent-foreground)] tracking-[1px] leading-[1.2] whitespace-pre-line break-words min-h-0 transition-colors duration-200">
         {title}
       </h3>
-      <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[1px] leading-[1.5] break-words overflow-hidden min-h-0">
+      <p className="font-ibm-mono text-[11px] text-muted-foreground group-hover:text-[var(--accent-foreground)]/90 tracking-[1px] leading-[1.5] break-words overflow-hidden min-h-0 transition-colors duration-200">
         {description}
       </p>
     </div>

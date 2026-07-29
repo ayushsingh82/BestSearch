@@ -1,97 +1,175 @@
-"use client";
-
-import { useState } from "react";
 import SectionHeader from "./SectionHeader";
+
+/* ── Shared dashboard-screenshot chrome: dark panel, window dots, caption ── */
+function PanelChrome({ caption }: { caption: string }) {
+  return (
+    <>
+      <rect width="280" height="160" fill="#0A0A0A" />
+      <rect width="280" height="22" fill="#101010" />
+      <line x1="0" y1="22" x2="280" y2="22" stroke="#1E1E1E" strokeWidth="1" />
+      <circle cx="12" cy="11" r="3" fill="#FF5F57" />
+      <circle cx="22" cy="11" r="3" fill="#FEBC2E" />
+      <circle cx="32" cy="11" r="3" fill="#28C840" />
+      <text x="46" y="15" fontFamily="monospace" fontSize="7" fill="#555" letterSpacing="1.5">
+        {caption}
+      </text>
+    </>
+  );
+}
 
 function TrendVisual() {
   return (
-    <svg viewBox="0 0 220 100" className="w-full h-full" preserveAspectRatio="none">
-      <line x1="0" y1="25" x2="220" y2="25" stroke="var(--border)" strokeWidth="1" />
-      <line x1="0" y1="50" x2="220" y2="50" stroke="var(--border)" strokeWidth="1" />
-      <line x1="0" y1="75" x2="220" y2="75" stroke="var(--border)" strokeWidth="1" />
-      <path
-        d="M0,85 L30,78 L60,70 L90,60 L120,48 L150,38 L180,22 L220,10"
-        fill="none"
-        stroke="var(--accent)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M0,85 L30,78 L60,70 L90,60 L120,48 L150,38 L180,22 L220,10 L220,100 L0,100 Z"
-        fill="var(--accent)"
-        opacity="0.12"
-      />
-      <circle cx="220" cy="10" r="4" fill="var(--accent)" />
+    <svg viewBox="0 0 280 160" className="w-full h-full">
+      <PanelChrome caption="AI SHARE OF VOICE — 30 DAYS" />
+      <text x="16" y="42" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">+41%</text>
+      <text x="16" y="56" fontFamily="monospace" fontSize="7" fill="#444" letterSpacing="1">VS. LAST MONTH</text>
+
+      <g transform="translate(16,66)">
+        <line x1="0" y1="20" x2="248" y2="20" stroke="#1A1A1A" strokeWidth="1" />
+        <line x1="0" y1="45" x2="248" y2="45" stroke="#1A1A1A" strokeWidth="1" />
+        <line x1="0" y1="70" x2="248" y2="70" stroke="#1A1A1A" strokeWidth="1" />
+        <path
+          d="M0,66 L35,58 L70,50 L105,40 L140,30 L175,18 L212,8 L248,2"
+          fill="none"
+          stroke="var(--accent)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M0,66 L35,58 L70,50 L105,40 L140,30 L175,18 L212,8 L248,2 L248,78 L0,78 Z"
+          fill="var(--accent)"
+          opacity="0.1"
+        />
+        <circle cx="248" cy="2" r="3" fill="var(--accent)" />
+        {["WK1", "WK2", "WK3", "WK4", "WK5", "WK6"].map((wk, i) => (
+          <text key={wk} x={i * 50} y="90" fontFamily="monospace" fontSize="6.5" fill="#3A3A3A">
+            {wk}
+          </text>
+        ))}
+      </g>
     </svg>
   );
 }
 
 function BarCompareVisual() {
   const bars = [
-    { label: "PPLX", h: 55 },
-    { label: "GPT", h: 82 },
-    { label: "GEM", h: 40 },
-    { label: "CLD", h: 65 },
+    { label: "PPLX", val: 41, h: 32 },
+    { label: "GPT", val: 89, h: 68 },
+    { label: "GEM", val: 22, h: 18 },
+    { label: "CLD", val: 55, h: 45 },
   ];
+  const chartBottom = 138;
   return (
-    <svg viewBox="0 0 220 100" className="w-full h-full" preserveAspectRatio="none">
-      <line x1="0" y1="95" x2="220" y2="95" stroke="var(--border)" strokeWidth="1" />
-      {bars.map((b, i) => (
-        <g key={b.label}>
-          <rect
-            x={20 + i * 50}
-            y={95 - b.h}
-            width="28"
-            height={b.h}
-            fill={i === 1 ? "var(--accent)" : "var(--accent)"}
-            opacity={i === 1 ? 1 : 0.35}
-          />
-        </g>
-      ))}
+    <svg viewBox="0 0 280 160" className="w-full h-full">
+      <PanelChrome caption="AI REFERRAL TRAFFIC BY ENGINE" />
+      <text x="16" y="42" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">5.2X</text>
+      <text x="16" y="56" fontFamily="monospace" fontSize="7" fill="#444" letterSpacing="1">MORE REFERRAL TRAFFIC</text>
+
+      <line x1="16" y1={chartBottom} x2="264" y2={chartBottom} stroke="#1E1E1E" strokeWidth="1" />
+      {bars.map((b, i) => {
+        const x = 34 + i * 60;
+        const isMax = b.val === Math.max(...bars.map((x2) => x2.val));
+        return (
+          <g key={b.label}>
+            <rect
+              x={x}
+              y={chartBottom - b.h}
+              width="20"
+              height={b.h}
+              fill="var(--accent)"
+              opacity={isMax ? 1 : 0.35}
+            />
+            <text x={x + 10} y={chartBottom - b.h - 6} textAnchor="middle" fontFamily="monospace" fontSize="7.5" fill={isMax ? "var(--accent)" : "#555"} fontWeight="600">
+              {b.val}
+            </text>
+            <text x={x + 10} y={chartBottom + 12} textAnchor="middle" fontFamily="monospace" fontSize="7" fill="#555" letterSpacing="0.5">
+              {b.label}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
 
 function LeaderboardVisual() {
-  const rows = [0.9, 0.7, 0.5, 0.3];
+  const rows = [
+    { name: "Client A", w: 0.92, val: 94 },
+    { name: "Client B", w: 0.74, val: 78 },
+    { name: "Client C", w: 0.58, val: 61 },
+    { name: "Client D", w: 0.4, val: 43 },
+  ];
   return (
-    <svg viewBox="0 0 220 100" className="w-full h-full" preserveAspectRatio="none">
-      {rows.map((w, i) => (
-        <g key={i}>
-          <rect x="0" y={i * 25 + 4} width="220" height="16" fill="var(--border)" opacity="0.3" />
-          <rect x="0" y={i * 25 + 4} width={220 * w} height="16" fill="var(--accent)" opacity={i === 0 ? 1 : 0.5} />
-        </g>
-      ))}
+    <svg viewBox="0 0 280 160" className="w-full h-full">
+      <PanelChrome caption="AGENCY DASHBOARD — 27 CLIENTS" />
+      <text x="16" y="42" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">27</text>
+      <text x="16" y="56" fontFamily="monospace" fontSize="7" fill="#444" letterSpacing="1">CLIENTS MONITORED</text>
+
+      <g transform="translate(16,66)">
+        {rows.map((row, i) => {
+          const y = i * 20;
+          return (
+            <g key={row.name}>
+              <text x="0" y={y + 9} fontFamily="monospace" fontSize="7.5" fill="#666">{row.name}</text>
+              <rect x="66" y={y + 4} width="140" height="5" rx="1" fill="#1A1A1A" />
+              <rect x="66" y={y + 4} width={140 * row.w} height="5" rx="1" fill="var(--accent)" opacity={i === 0 ? 1 : 0.5} />
+              <text x="214" y={y + 9} fontFamily="monospace" fontSize="7.5" fill={i === 0 ? "var(--accent)" : "#666"} fontWeight="600">
+                {row.val}
+              </text>
+            </g>
+          );
+        })}
+      </g>
     </svg>
   );
 }
 
 function RadialVisual() {
   const segments = [
-    { color: "var(--accent)", dash: 90, offset: 0 },
-    { color: "var(--foreground)", dash: 60, offset: 90 },
-    { color: "var(--muted-foreground)", dash: 50, offset: 150 },
-    { color: "var(--border)", dash: 51.68, offset: 200 },
+    { label: "PERPLEXITY", color: "var(--accent)", dash: 34, offset: 0 },
+    { label: "GPT", color: "#4ADE80", dash: 28, offset: 34 },
+    { label: "GEMINI", color: "#60A5FA", dash: 22, offset: 62 },
+    { label: "CLAUDE", color: "#C084FC", dash: 16, offset: 84 },
   ];
-  const r = 34;
+  const r = 30;
   const c = 2 * Math.PI * r;
   return (
-    <svg viewBox="0 0 100 100" className="w-[100px] h-[100px] mx-auto">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--border)" strokeWidth="12" opacity="0.25" />
-      {segments.map((s, i) => (
-        <circle
-          key={i}
-          cx="50"
-          cy="50"
-          r={r}
-          fill="none"
-          stroke={s.color}
-          strokeWidth="12"
-          strokeDasharray={`${(s.dash / 100) * c} ${c}`}
-          strokeDashoffset={-((s.offset / 100) * c)}
-          transform="rotate(-90 50 50)"
-        />
-      ))}
+    <svg viewBox="0 0 280 160" className="w-full h-full">
+      <PanelChrome caption="AI INFLUENCE MAP — ENGINE BREAKDOWN" />
+
+      <g transform="translate(64,90)">
+        <circle cx="0" cy="0" r={r} fill="none" stroke="#1A1A1A" strokeWidth="7" />
+        {segments.map((s) => (
+          <circle
+            key={s.label}
+            cx="0"
+            cy="0"
+            r={r}
+            fill="none"
+            stroke={s.color}
+            strokeWidth="7"
+            strokeDasharray={`${(s.dash / 100) * c} ${c}`}
+            strokeDashoffset={-((s.offset / 100) * c)}
+            transform="rotate(-90 0 0)"
+          />
+        ))}
+        <text x="0" y="-2" textAnchor="middle" fontFamily="monospace" fontSize="14" fill="var(--foreground)" fontWeight="600">4</text>
+        <text x="0" y="10" textAnchor="middle" fontFamily="monospace" fontSize="6" fill="#555" letterSpacing="0.5">ENGINES</text>
+      </g>
+
+      <g transform="translate(146,58)">
+        {segments.map((s, i) => (
+          <g key={s.label} transform={`translate(0, ${i * 20})`}>
+            <rect width="6" height="6" fill={s.color} />
+            <text x="11" y="6" fontFamily="monospace" fontSize="7" fill="#888" letterSpacing="0.5">
+              {s.label}
+            </text>
+            <text x="112" y="6" textAnchor="end" fontFamily="monospace" fontSize="7" fill={s.color} fontWeight="600">
+              {s.dash}%
+            </text>
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }
@@ -99,133 +177,79 @@ function RadialVisual() {
 const slides = [
   {
     tag: "[GEO WIN]",
-    tagBg: "var(--accent)",
-    tagColor: "var(--background)",
+    tagBg: "var(--card)",
+    tagColor: "var(--muted-foreground)",
     idx: "01 / 04",
-    idxColor: "var(--foreground)",
+    idxColor: "var(--muted-foreground)",
     title: "B2B SAAS\nVISIBILITY LIFT",
     by: "BESTSEARCH // +41% AI SHARE OF VOICE IN 30 DAYS",
     border: "var(--border)",
-    bg: "var(--secondary)",
-    tagBorder: "",
+    bg: "var(--card)",
+    tagBorder: "var(--border)",
     Visual: TrendVisual,
   },
   {
     tag: "[ECOMMERCE]",
     tagBg: "var(--card)",
-    tagColor: "var(--accent)",
+    tagColor: "var(--muted-foreground)",
     idx: "02 / 04",
-    idxColor: "var(--accent)",
+    idxColor: "var(--muted-foreground)",
     title: "DTC FOOTWEAR\nAI DISCOVERY WALL",
     by: "PERPLEXITY + CHATGPT // 5.2X MORE AI REFERRAL TRAFFIC",
-    border: "var(--accent)",
+    border: "var(--border)",
     bg: "var(--card)",
-    tagBorder: "var(--accent)",
+    tagBorder: "var(--border)",
     Visual: BarCompareVisual,
   },
   {
     tag: "[AGENCY PLAYBOOK]",
-    tagBg: "var(--secondary)",
-    tagColor: "var(--accent)",
+    tagBg: "var(--card)",
+    tagColor: "var(--muted-foreground)",
     idx: "03 / 04",
-    idxColor: "var(--foreground)",
+    idxColor: "var(--muted-foreground)",
     title: "GEO SERVICE\nLINE AT SCALE",
     by: "SEO AGENCY // 27 CLIENTS MONITORED IN ONE DASHBOARD",
     border: "var(--border)",
-    bg: "var(--background)",
-    tagBorder: "var(--accent)",
+    bg: "var(--card)",
+    tagBorder: "var(--border)",
     Visual: LeaderboardVisual,
   },
   {
     tag: "[ENTERPRISE]",
-    tagBg: "var(--accent)",
-    tagColor: "var(--background)",
+    tagBg: "var(--card)",
+    tagColor: "var(--muted-foreground)",
     idx: "04 / 04",
-    idxColor: "var(--foreground)",
+    idxColor: "var(--muted-foreground)",
     title: "GLOBAL BRAND\nAI INFLUENCE MAP",
     by: "CMO VIEW // EXECUTIVE GEO DASHBOARD ACROSS 4 ENGINES",
     border: "var(--border)",
-    bg: "var(--secondary)",
-    tagBorder: "",
+    bg: "var(--card)",
+    tagBorder: "var(--border)",
     Visual: RadialVisual,
   },
 ];
 
 export default function Showcase() {
-  const [active, setActive] = useState(1);
-
-  const prev = () => setActive((p) => Math.max(0, p - 1));
-  const next = () => setActive((p) => Math.min(slides.length - 1, p + 1));
-
-  const slide = slides[active];
-
   return (
-      <section id="showcase" className="flex flex-col w-full bg-[var(--card)] pt-16 md:pt-[100px] pb-0 gap-8 md:gap-[48px]">
+      <section id="showcase" className="flex flex-col w-full bg-[var(--card)] pt-16 md:pt-[100px] pb-16 md:pb-[100px] gap-8 md:gap-[48px]">
       {/* Header */}
-      <div className="flex items-end justify-between px-6 md:px-[120px]">
+      <div className="px-6 md:px-[120px]">
         <SectionHeader
           label="[07] // GEO IN THE WILD"
           title={"REAL AI\nVISIBILITY WINS."}
           titleWidth="w-full max-w-[600px]"
         />
-        <div className="flex items-center gap-[8px] shrink-0">
-          <button
-            onClick={prev}
-            className="flex items-center justify-center w-[48px] h-[48px] bg-[var(--secondary)] border-2 border-[var(--border)] hover:border-[var(--muted-foreground)] transition-colors"
-          >
-            <span className="font-grotesk text-[18px] font-bold text-foreground">&lt;</span>
-          </button>
-          <button
-            onClick={next}
-            className="flex items-center justify-center w-[48px] h-[48px] bg-[var(--accent)] hover:opacity-90 transition-colors"
-          >
-            <span className="font-grotesk text-[18px] font-bold text-[var(--background)]">&gt;</span>
-          </button>
-        </div>
       </div>
 
-      {/* Mobile: single card */}
-      <div className="md:hidden px-6">
-        <div
-          className="flex flex-col gap-5 p-6 border-2 w-full"
-          style={{ backgroundColor: slide.bg, borderColor: slide.border }}
-        >
-          <div className="flex items-center justify-center h-[160px] p-6 bg-[var(--secondary)] border border-[var(--border)]">
-            <slide.Visual />
-          </div>
-          <div className="flex items-center justify-between w-full">
-            <div
-              className="flex items-center justify-center h-[24px] px-[10px] border"
-              style={{ backgroundColor: slide.tagBg, borderColor: slide.tagBorder || "transparent" }}
-            >
-              <span className="font-ibm-mono text-[9px] font-bold tracking-[1px]" style={{ color: slide.tagColor }}>
-                {slide.tag}
-              </span>
-            </div>
-            <span className="font-ibm-mono text-[11px] tracking-[2px]" style={{ color: slide.idxColor }}>
-              {slide.idx}
-            </span>
-          </div>
-          <h3 className="font-grotesk text-[20px] font-bold text-foreground tracking-[1px] leading-[1.2] whitespace-pre-line">
-            {slide.title}
-          </h3>
-          <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[1px]">{slide.by}</p>
-        </div>
-      </div>
-
-      {/* Desktop: carousel track */}
-      <div className="hidden md:overflow-hidden h-[416px] md:block px-[120px]">
-        <div
-          className="flex gap-[2px] transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(calc(-${active} * (560px + 2px)))` }}
-        >
+      {/* 2x2 grid — no scroll/carousel interaction, everything visible at once */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-[2px] px-6 md:px-[120px]">
         {slides.map((s, i) => (
           <div
             key={i}
-            className="flex flex-col gap-[24px] p-[40px] h-[412px] w-[560px] shrink-0 border-2"
+            className="flex flex-col gap-[24px] p-6 md:p-[40px] w-full border-2"
             style={{ backgroundColor: s.bg, borderColor: s.border }}
           >
-            <div className="flex items-center justify-center h-[200px] p-8 bg-[var(--secondary)] border border-[var(--border)]">
+            <div className="flex items-center justify-center h-[220px] md:h-[260px] w-full">
               <s.Visual />
             </div>
             <div className="flex items-center justify-between w-full">
@@ -247,29 +271,6 @@ export default function Showcase() {
             <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[1px]">{s.by}</p>
           </div>
         ))}
-        </div>
-      </div>
-
-      {/* Dots */}
-      <div className="flex items-center gap-[8px] px-6 md:px-[120px]">
-        {slides.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setActive(i)}
-            className="h-[4px] transition-all"
-            style={{ width: i === active ? 32 : 8, backgroundColor: i === active ? "var(--accent)" : "var(--border)" }}
-          />
-        ))}
-      </div>
-
-      {/* Footer */}
-      <div className="flex items-center justify-between px-6 md:px-[120px] pb-16 md:pb-[100px]">
-        <span className="font-ibm-mono text-[11px] text-muted-foreground tracking-[2px]">
-          SHOWING 0{active + 1} OF 04 PROJECTS
-        </span>
-        <span className="font-ibm-mono text-[11px] text-[var(--accent)] tracking-[2px] cursor-pointer hover:underline">
-          VIEW ALL &gt;
-        </span>
       </div>
     </section>
   );

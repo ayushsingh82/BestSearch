@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import TocSidebar from "./TocSidebar";
 
 export const metadata: Metadata = {
   title: "Docs — BestSearch",
@@ -11,6 +12,7 @@ const TOC = [
   { href: "#scoring", label: "Scoring methodology" },
   { href: "#engines", label: "How each AI engine works" },
   { href: "#bots", label: "AI bot traffic" },
+  { href: "#reddit-marketing", label: "Reddit Marketing" },
   { href: "#dashboard", label: "Dashboard sections" },
   { href: "#changelog", label: "Changelog" },
 ];
@@ -55,18 +57,19 @@ const DASHBOARD_SECTIONS = [
   { name: "Sources", desc: "Domains AI models cite in your category, aggregated across your scan history." },
   { name: "Web Analytics", desc: "Privacy-first human visitor analytics for a site you embed the tracking snippet on." },
   { name: "LLM Analytics", desc: "Which AI bots (training / search indexing / user action) are crawling your site." },
-  { name: "Reddit Marketing", desc: "Coming soon — surfaced threads, suggested replies, community fit scoring.", soon: true },
+  { name: "Reddit Marketing", desc: "Search Reddit for threads relevant to your brand, see which subreddits are worth engaging with, and draft (never auto-post) suggested replies." },
 ];
 
 const CHANGELOG = [
   {
     date: "2026-07-29",
     items: [
-      "Rebuilt the dashboard around a persistent sidebar: Home, Overview, Actions, Sources, Web Analytics, LLM Analytics.",
+      "Rebuilt the dashboard around a persistent sidebar: Home, Overview, Actions, Sources, Web Analytics, LLM Analytics, Reddit Marketing.",
       "Actions and Sources are now backed by real scan history, not just the last scan in memory — citations are persisted per scan result.",
       "Added Web Analytics and LLM Analytics: a public tracking snippet (`/track.js`), an ingestion endpoint, and bot classification (training / search indexing / user action) for OpenAI, Anthropic, Perplexity, Google, and Bing crawlers.",
-      "Navbar simplified to a single \"Get Started\" button.",
-      "Landing page: replaced screenshot placeholders in \"GEO in the Wild\" with in-house data visuals.",
+      "Shipped Reddit Marketing v1 — read-only Reddit search, a community fit score heuristic, and AI-drafted reply suggestions with built-in disclosure guidance. See `md/reddit-marketing/engine.md` for the full spec.",
+      "Navbar simplified to a single \"Get Started\" button; dashboard no longer requires login.",
+      "Landing page: replaced screenshot placeholders in \"GEO in the Wild\" with in-house data visuals, rebuilt the hero mock as HTML/flexbox instead of hand-placed SVG coordinates.",
       "This page.",
     ],
   },
@@ -88,22 +91,7 @@ export default function DocsPage() {
     <div className="min-h-screen bg-background pt-[60px]">
       <div className="max-w-[1100px] mx-auto px-6 py-12 md:px-[48px] flex gap-12">
         {/* TOC */}
-        <aside className="hidden lg:block w-[200px] shrink-0">
-          <div className="sticky top-[80px] flex flex-col gap-1">
-            <span className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-2">
-              On this page
-            </span>
-            {TOC.map((t) => (
-              <a
-                key={t.href}
-                href={t.href}
-                className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] py-1 transition-colors"
-              >
-                {t.label}
-              </a>
-            ))}
-          </div>
-        </aside>
+        <TocSidebar toc={TOC} />
 
         {/* Content */}
         <div className="flex-1 min-w-0 max-w-[720px]">
@@ -215,17 +203,57 @@ export default function DocsPage() {
               </p>
             </Section>
 
+            <Section id="reddit-marketing" title="Reddit Marketing">
+              <p className="font-ibm-mono text-[13px] text-[var(--muted-foreground)] leading-relaxed">
+                Your buyers are already discussing your category on Reddit. Reddit Marketing surfaces those threads,
+                scores which subreddits are worth your time, and drafts a reply for you to review — it never posts
+                anything on its own.
+              </p>
+
+              <div className="mt-4 border border-[var(--border)] divide-y divide-[var(--border)]">
+                {[
+                  ["1. Search", "Enter a brand or keyword. We search Reddit for matching threads from the last month — title, subreddit, upvotes, comment count, and an excerpt."],
+                  ["2. Community Fit Score", "Threads are grouped by subreddit and scored on engagement (upvotes + comments, weighted toward real discussion) and how often your terms come up there."],
+                  ["3. Reply draft (on demand)", "Click \"Suggest a reply\" on any thread to get an AI-drafted comment. The prompt requires the model to sound like a real Redditor and disclose brand affiliation in-line if it mentions you — never pose as an unaffiliated stranger."],
+                ].map(([step, desc]) => (
+                  <div key={step} className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 p-3">
+                    <span className="font-grotesk text-[12px] font-bold text-[var(--accent)] w-[190px] shrink-0">
+                      {step}
+                    </span>
+                    <span className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] leading-relaxed">
+                      {desc}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-4 p-3 border border-[var(--border)] bg-[var(--card)]">
+                <span className="font-grotesk text-[12px] font-bold text-[var(--foreground)]">Why read-only, by design</span>
+                <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-1 leading-relaxed">
+                  There is no submit/comment/vote scope anywhere in this feature — <code>lib/reddit/client.ts</code>{" "}
+                  only ever calls Reddit&apos;s <code>GET</code> endpoints. Reply drafts are exactly that: drafts.
+                  Undisclosed self-promotion is against Reddit&apos;s rules and is how &quot;marketing tools&quot;
+                  turn into astroturfing bots — the prompt is written to avoid that by default.
+                </p>
+              </div>
+
+              <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-3">
+                Building this in the open — full architecture, the fit-score heuristic, environment variables, and
+                known limitations are tracked in{" "}
+                <code>md/reddit-marketing/engine.md</code>, updated as it grows. Try it at{" "}
+                <a href="/dashboard/reddit-marketing" className="text-[var(--accent)] hover:underline">
+                  Reddit Marketing
+                </a>
+                .
+              </p>
+            </Section>
+
             <Section id="dashboard" title="Dashboard sections">
               <div className="border border-[var(--border)] divide-y divide-[var(--border)]">
                 {DASHBOARD_SECTIONS.map((s) => (
                   <div key={s.name} className="flex items-start gap-3 p-3">
                     <span className="font-grotesk text-[13px] font-bold text-[var(--foreground)] w-[140px] shrink-0">
                       {s.name}
-                      {s.soon && (
-                        <span className="ml-2 font-ibm-mono text-[9px] tracking-[1px] px-1.5 py-[1px] border border-[var(--border)] text-[var(--muted-foreground)] align-middle">
-                          SOON
-                        </span>
-                      )}
                     </span>
                     <span className="font-ibm-mono text-[12px] text-[var(--muted-foreground)] leading-relaxed">
                       {s.desc}

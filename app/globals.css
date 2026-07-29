@@ -105,6 +105,8 @@ html.light {
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease,
+      fill 0.25s ease, stroke 0.25s ease;
   }
   html {
     overflow-x: hidden;
@@ -135,6 +137,14 @@ html.light {
   html::-webkit-scrollbar-thumb:hover,
   body::-webkit-scrollbar-thumb:hover {
     background: var(--muted-foreground);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

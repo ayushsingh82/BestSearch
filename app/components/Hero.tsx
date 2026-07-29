@@ -84,9 +84,9 @@ export default function Hero() {
 
       {/* Sub-headline */}
       <p className="font-ibm-mono text-[13px] md:text-[15px] text-muted-foreground tracking-[1px] leading-[1.6] text-center w-full max-w-[800px]">
-        BestSearch tracks where your brand ranks in every AI-generated answer.
+        Your customers are asking ChatGPT, not Google. See if you show up.
         <br />
-        Know who ranks above you, why they rank, and get an exact step-by-step playbook to outrank them.
+        Track your rank across 5 AI engines, know exactly why you&apos;re missing, and get the fixes to outrank whoever&apos;s winning.
       </p>
 
       <div className="h-10 md:h-[48px]" />
@@ -121,302 +121,199 @@ export default function Hero() {
       {/* Floating LLM cursor labels */}
       <CollabCursors />
 
-      {/* GEO Tracker Dashboard SVG */}
+      {/* GEO Tracker Dashboard mock */}
       <div
         className="w-full max-w-[1000px] overflow-hidden"
         style={{ border: "1px solid var(--border)" }}
       >
-        <GeoTrackerSVG mounted={mounted} />
+        <GeoTrackerMock mounted={mounted} />
       </div>
     </section>
   );
 }
 
-/* ─────────────── SVG Dashboard Illustration ─────────────── */
+/* ─────────────── Dashboard mock (HTML/flexbox — no hand-placed SVG coordinates) ─────────────── */
 
-function GeoTrackerSVG({ mounted }: { mounted: boolean }) {
-  type RankRow = { rank: string; name: string; score: number; barW: number; col: string; dim: boolean; you?: boolean };
+function Sparkline() {
+  return (
+    <svg viewBox="0 0 200 48" className="w-full h-12" preserveAspectRatio="none">
+      <polyline
+        points="0,40 32,35 64,31 96,33 128,24 160,17 200,8"
+        fill="none"
+        stroke="var(--accent)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="200" cy="8" r="3.5" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+function GeoTrackerMock({ mounted }: { mounted: boolean }) {
+  type EngineRow = { name: string; rank: string; score: number; color: string };
+  const engineRows: EngineRow[] = [
+    { name: "Perplexity", rank: "#1", score: 89, color: "var(--accent)" },
+    { name: "GPT-4o", rank: "#2", score: 76, color: "#4ADE80" },
+    { name: "Claude", rank: "#3", score: 58, color: "#C084FC" },
+    { name: "Gemini", rank: "#4", score: 41, color: "#60A5FA" },
+  ];
+
+  type RankRow = { rank: string; name: string; score: number; pct: number; you?: boolean; dim?: boolean };
   const rankRows: RankRow[] = [
-    { rank: "01", name: "Blue Bottle",     score: 89, barW: 268, col: "var(--accent)", dim: false },
-    { rank: "02", name: "Starbucks",       score: 74, barW: 223, col: "#CCCCCC",       dim: false },
-    { rank: "03", name: "Intelligentsia",  score: 61, barW: 184, col: "#CCCCCC",       dim: false },
-    { rank: "04", name: "La Colombe",      score: 45, barW: 136, col: "#888888",       dim: true  },
-    { rank: "05", name: "YOUR BRAND",      score: 23, barW: 70,  col: "var(--accent)", dim: false, you: true },
+    { rank: "01", name: "Blue Bottle",    score: 89, pct: 100 },
+    { rank: "02", name: "Starbucks",      score: 74, pct: 83 },
+    { rank: "03", name: "Intelligentsia", score: 61, pct: 68 },
+    { rank: "04", name: "La Colombe",     score: 45, pct: 51, dim: true },
+    { rank: "05", name: "YOUR BRAND",     score: 23, pct: 26, you: true },
   ];
 
   return (
-    <>
-      <style>{`
-        @keyframes bs-scan { from{transform:translateY(-4px)} to{transform:translateY(504px)} }
-        @keyframes bs-pulse { 0%,100%{opacity:1} 50%{opacity:0.25} }
-        @keyframes bs-bar { from{width:0} to{width:var(--bw)} }
-        .bs-scan { animation: bs-scan 7s linear infinite; }
-        .bs-pulse { animation: bs-pulse 1.6s ease-in-out infinite; }
-      `}</style>
+    <div style={{ background: "#0A0A0A" }} className="font-mono">
+      {/* Top chrome bar */}
+      <div className="flex items-center gap-2 h-11 px-4" style={{ background: "#101010", borderBottom: "1px solid #1E1E1E" }}>
+        <span className="w-[10px] h-[10px] rounded-full" style={{ background: "#FF5F57" }} />
+        <span className="w-[10px] h-[10px] rounded-full" style={{ background: "#FEBC2E" }} />
+        <span className="w-[10px] h-[10px] rounded-full" style={{ background: "#28C840" }} />
+        <span className="w-[9px] h-[9px] ml-3" style={{ background: "var(--accent)" }} />
+        <span className="text-[11px] font-bold tracking-[2px]" style={{ color: "var(--accent)" }}>BESTSEARCH</span>
+        <span className="ml-auto flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#4ADE80" }} />
+          <span className="text-[10px] tracking-[1px]" style={{ color: "#4ADE80" }}>LIVE</span>
+        </span>
+      </div>
 
-      <svg
-        viewBox="0 0 1000 500"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{ display: "block", width: "100%", height: "auto" }}
-      >
-        {/* ── Background ── */}
-        <rect width="1000" height="500" fill="#0A0A0A" />
+      <div className="flex flex-col md:flex-row">
+        {/* Left: the scan */}
+        <div className="flex-1 p-5 md:p-6 md:border-r" style={{ borderColor: "#1A1A1A" }}>
+          <span className="block text-[10px] font-bold tracking-[2px] mb-2" style={{ color: "var(--accent)" }}>
+            TRACKING QUERY
+          </span>
+          <div className="px-4 py-3 mb-3" style={{ background: "#141414", borderLeft: "2px solid var(--accent)" }}>
+            <span className="text-[14px] md:text-[15px]" style={{ color: "#EDEDED" }}>
+              best coffee shops in NYC
+            </span>
+          </div>
+          <p className="text-[10px] mb-5 leading-relaxed" style={{ color: "#555" }}>
+            → expanded into 15 intent variations, scanned across 4 AI engines
+          </p>
 
-        {/* Dot grid */}
-        {Array.from({ length: 20 }, (_, c) =>
-          Array.from({ length: 10 }, (_, r) => (
-            <circle key={`${c}-${r}`} cx={c * 52 + 26} cy={r * 52 + 26} r="1" fill="#181818" />
-          ))
-        )}
+          <div className="flex flex-col">
+            {engineRows.map((row, i) => (
+              <div
+                key={row.name}
+                className="flex items-center gap-3 py-3"
+                style={{
+                  borderBottom: i < engineRows.length - 1 ? "1px solid #161616" : "none",
+                  opacity: mounted ? 1 : 0,
+                  transition: `opacity 0.5s ease ${0.1 + i * 0.08}s`,
+                }}
+              >
+                <span
+                  className="flex items-center justify-center w-8 h-8 rounded-full shrink-0 text-[13px] font-bold"
+                  style={{ border: `1.5px solid ${row.color}`, color: row.color, background: "#151515" }}
+                >
+                  {row.name[0]}
+                </span>
+                <span className="w-[74px] shrink-0">
+                  <span className="block text-[11px]" style={{ color: "#888" }}>{row.name}</span>
+                  <span className="block text-[16px] font-bold" style={{ color: "#EDEDED" }}>{row.rank}</span>
+                </span>
+                <span className="flex-1 h-[8px] rounded-sm overflow-hidden" style={{ background: "#181818" }}>
+                  <span
+                    className="block h-full rounded-sm"
+                    style={{ width: `${row.score}%`, background: row.color, opacity: 0.9 }}
+                  />
+                </span>
+                <span className="w-8 text-right text-[13px] font-bold shrink-0" style={{ color: row.color }}>
+                  {row.score}
+                </span>
+              </div>
+            ))}
+          </div>
 
-        {/* Scan line */}
-        <rect className="bs-scan" x="0" y="0" width="1000" height="4"
-          fill="rgba(180,100,0,0.04)" />
+          <div className="flex items-center gap-2 mt-4">
+            <span className="w-2 h-2 rounded-full" style={{ background: "#4ADE80" }} />
+            <span className="text-[10px] tracking-[1px]" style={{ color: "#4ADE80" }}>SCAN COMPLETE</span>
+            <span className="text-[10px]" style={{ color: "#444" }}>· 2s ago</span>
+          </div>
+        </div>
 
-        {/* ── Top bar ── */}
-        <rect x="0" y="0" width="1000" height="44" fill="#101010" />
-        <line x1="0" y1="44" x2="1000" y2="44" stroke="#1E1E1E" strokeWidth="1" />
+        {/* Right: the score */}
+        <div className="flex-1 p-5 md:p-6">
+          <span className="block text-[10px] font-bold tracking-[2px] mb-3" style={{ color: "#555" }}>
+            AI VISIBILITY SCORE™
+          </span>
 
-        {/* Window dots */}
-        <circle cx="18" cy="22" r="5" fill="#FF5F57" />
-        <circle cx="32" cy="22" r="5" fill="#FEBC2E" />
-        <circle cx="46" cy="22" r="5" fill="#28C840" />
+          <div className="flex items-end gap-3 mb-4">
+            <span className="text-[52px] md:text-[58px] font-bold leading-none tracking-tight" style={{ color: "var(--accent)" }}>
+              73
+            </span>
+            <span className="text-[14px] mb-1" style={{ color: "#333" }}>/100</span>
+            <span className="flex flex-col mb-1 ml-1">
+              <span className="text-[11px] font-bold" style={{ color: "#4ADE80" }}>↑ +12 pts</span>
+              <span className="text-[9px]" style={{ color: "#444" }}>vs last week</span>
+            </span>
+          </div>
 
-        {/* Logo */}
-        <rect x="66" y="14" width="9" height="9" fill="var(--accent)" />
-        <text x="82" y="26" fontFamily="monospace" fontSize="10" fill="var(--accent)"
-          fontWeight="700" letterSpacing="2">BESTSEARCH</text>
+          <div className="h-[9px] rounded-sm overflow-hidden mb-5" style={{ background: "#181818" }}>
+            <div className="h-full rounded-sm" style={{ width: "73%", background: "var(--accent)", opacity: 0.9 }} />
+          </div>
 
-        {/* Live dot */}
-        <circle className="bs-pulse" cx="920" cy="22" r="4" fill="#4ADE80" />
-        <text x="930" y="26" fontFamily="monospace" fontSize="9" fill="#4ADE80"
-          letterSpacing="1">LIVE</text>
+          <span className="block text-[9px] font-bold tracking-[1.5px] mb-1" style={{ color: "#444" }}>
+            8-WEEK TREND
+          </span>
+          <div className="mb-5 max-w-[220px]">
+            <Sparkline />
+          </div>
 
-        {/* ── Center divider ── */}
-        <line x1="422" y1="44" x2="422" y2="500" stroke="#1A1A1A" strokeWidth="1" />
+          <span className="block text-[10px] font-bold tracking-[2px] mb-2 pt-1" style={{ color: "#555", borderTop: "1px solid #1A1A1A" }}>
+            GLOBAL RANKING
+          </span>
 
-        {/* ════════════════════════════════ */}
-        {/*  LEFT PANEL  (x 0–422)           */}
-        {/* ════════════════════════════════ */}
+          <div className="flex flex-col">
+            {rankRows.map((row, i) => (
+              <div
+                key={row.rank}
+                className="flex items-center gap-3 py-2"
+                style={{
+                  background: row.you ? "rgba(180,90,0,0.08)" : "transparent",
+                  borderLeft: row.you ? "2px solid var(--accent)" : "2px solid transparent",
+                  paddingLeft: row.you ? "6px" : "8px",
+                  opacity: mounted ? 1 : 0,
+                  transition: `opacity 0.5s ease ${0.15 + i * 0.09}s`,
+                }}
+              >
+                <span className="text-[9px] font-bold w-5 shrink-0" style={{ color: row.you ? "var(--accent)" : "#555" }}>
+                  {row.rank}
+                </span>
+                <span
+                  className="text-[11px] w-[92px] shrink-0 truncate"
+                  style={{ color: row.you ? "var(--accent)" : row.dim ? "#888" : "#CCC", fontWeight: row.you ? 700 : 400 }}
+                >
+                  {row.you ? "↳ " : ""}{row.name}
+                </span>
+                <span className="flex-1 h-[6px] rounded-sm overflow-hidden" style={{ background: "#181818" }}>
+                  <span
+                    className="block h-full rounded-sm"
+                    style={{ width: `${row.pct}%`, background: row.you ? "var(--accent)" : row.dim ? "#333" : "#3A3A3A" }}
+                  />
+                </span>
+                <span
+                  className="text-[11px] w-6 text-right shrink-0"
+                  style={{ color: row.you ? "var(--accent)" : "#CCC", fontWeight: row.you ? 700 : 400 }}
+                >
+                  {row.score}
+                </span>
+              </div>
+            ))}
+          </div>
 
-        {/* QUERY SECTION */}
-        <text x="22" y="68" fontFamily="monospace" fontSize="8" fill="var(--accent)"
-          letterSpacing="2.5" fontWeight="700">TRACKING QUERY</text>
-
-        <rect x="22" y="76" width="376" height="34" fill="#141414" />
-        <rect x="22" y="76" width="2" height="34" fill="var(--accent)" />
-        <text x="34" y="98" fontFamily="monospace" fontSize="11" fill="#E8E8E8">
-          best coffee shops in NYC
-        </text>
-
-        {/* Variations badge */}
-        <rect x="284" y="82" width="104" height="20" fill="none"
-          stroke="var(--accent)" strokeWidth="0.75" strokeDasharray="3 2" />
-        <text x="292" y="96" fontFamily="monospace" fontSize="7.5" fill="var(--accent)"
-          letterSpacing="1">15 VARIATIONS</text>
-
-        {/* ENGINE RESULTS label */}
-        <text x="22" y="132" fontFamily="monospace" fontSize="8" fill="#444"
-          letterSpacing="2.5">ENGINE RESULTS</text>
-
-        {/* ── GPT card (top-left) ── */}
-        <rect x="22" y="142" width="188" height="74" fill="#121212"
-          stroke="#1E1E1E" strokeWidth="1" />
-        <circle cx="46" cy="166" r="13" fill="#0D1A12" />
-        <text x="41" y="171" fontFamily="monospace" fontSize="11" fill="#4ADE80" fontWeight="700">G</text>
-        <text x="66" y="162" fontFamily="monospace" fontSize="9" fill="#666" letterSpacing="1">GPT-4o</text>
-        <text x="66" y="176" fontFamily="monospace" fontSize="12" fill="#E8E8E8" fontWeight="700">#2</text>
-        <text x="28" y="203" fontFamily="monospace" fontSize="7" fill="#444">SCORE</text>
-        {([0,1,2,3] as number[]).map(i => (
-          <rect key={i} x={58 + i * 17} y={191} width="11" height="8" rx="1"
-            fill="#4ADE80" opacity="0.75" />
-        ))}
-        <rect x={58 + 4 * 17} y={191} width="11" height="8" rx="1" fill="#222" />
-        <text x="160" y="202" fontFamily="monospace" fontSize="9" fill="#4ADE80" fontWeight="700">76</text>
-
-        {/* ── Perplexity card (top-right) — featured ── */}
-        <rect x="214" y="142" width="188" height="74" fill="#130F00"
-          stroke="var(--accent)" strokeWidth="1.5" />
-        <rect x="214" y="142" width="188" height="3" fill="var(--accent)" />
-        <circle cx="238" cy="166" r="13" fill="rgba(200,100,0,0.12)" />
-        <text x="232" y="171" fontFamily="monospace" fontSize="11" fill="var(--accent)" fontWeight="700">P</text>
-        <text x="258" y="162" fontFamily="monospace" fontSize="9" fill="#999" letterSpacing="1">Perplexity</text>
-        <text x="258" y="176" fontFamily="monospace" fontSize="12" fill="var(--accent)" fontWeight="700">#1</text>
-        <text x="220" y="203" fontFamily="monospace" fontSize="7" fill="#664400">SCORE</text>
-        {([0,1,2,3,4] as number[]).map(i => (
-          <rect key={i} x={252 + i * 17} y={191} width="11" height="8" rx="1"
-            fill="var(--accent)" opacity="0.9" />
-        ))}
-        <text x="354" y="202" fontFamily="monospace" fontSize="9" fill="var(--accent)" fontWeight="700">89</text>
-
-        {/* ── Gemini card (bottom-left) ── */}
-        <rect x="22" y="220" width="188" height="74" fill="#121212"
-          stroke="#1E1E1E" strokeWidth="1" />
-        <circle cx="46" cy="244" r="13" fill="#0D1020" />
-        <text x="41" y="249" fontFamily="monospace" fontSize="11" fill="#60A5FA" fontWeight="700">G</text>
-        <text x="66" y="240" fontFamily="monospace" fontSize="9" fill="#666" letterSpacing="1">Gemini</text>
-        <text x="66" y="254" fontFamily="monospace" fontSize="12" fill="#E8E8E8" fontWeight="700">#4</text>
-        <text x="28" y="281" fontFamily="monospace" fontSize="7" fill="#444">SCORE</text>
-        {([0,1] as number[]).map(i => (
-          <rect key={i} x={58 + i * 17} y={269} width="11" height="8" rx="1"
-            fill="#60A5FA" opacity="0.7" />
-        ))}
-        {([2,3,4] as number[]).map(i => (
-          <rect key={i} x={58 + i * 17} y={269} width="11" height="8" rx="1" fill="#1E1E1E" />
-        ))}
-        <text x="160" y="280" fontFamily="monospace" fontSize="9" fill="#60A5FA" fontWeight="700">41</text>
-
-        {/* ── Claude card (bottom-right) ── */}
-        <rect x="214" y="220" width="188" height="74" fill="#121212"
-          stroke="#1E1E1E" strokeWidth="1" />
-        <circle cx="238" cy="244" r="13" fill="#150C1A" />
-        <text x="232" y="249" fontFamily="monospace" fontSize="11" fill="#C084FC" fontWeight="700">C</text>
-        <text x="258" y="240" fontFamily="monospace" fontSize="9" fill="#666" letterSpacing="1">Claude</text>
-        <text x="258" y="254" fontFamily="monospace" fontSize="12" fill="#E8E8E8" fontWeight="700">#3</text>
-        <text x="220" y="281" fontFamily="monospace" fontSize="7" fill="#444">SCORE</text>
-        {([0,1,2] as number[]).map(i => (
-          <rect key={i} x={252 + i * 17} y={269} width="11" height="8" rx="1"
-            fill="#C084FC" opacity="0.75" />
-        ))}
-        {([3,4] as number[]).map(i => (
-          <rect key={i} x={252 + i * 17} y={269} width="11" height="8" rx="1" fill="#1E1E1E" />
-        ))}
-        <text x="354" y="280" fontFamily="monospace" fontSize="9" fill="#C084FC" fontWeight="700">58</text>
-
-        {/* Scan complete status */}
-        <circle cx="32" cy="318" r="4" fill="#4ADE80" />
-        <text x="44" y="323" fontFamily="monospace" fontSize="9" fill="#4ADE80" letterSpacing="1">
-          SCAN COMPLETE
-        </text>
-        <text x="220" y="323" fontFamily="monospace" fontSize="7.5" fill="#333">· 2s ago</text>
-
-        {/* Quick-win recommendation */}
-        <rect x="22" y="336" width="376" height="56" fill="#0B1A0B" />
-        <rect x="22" y="336" width="3" height="56" fill="#4ADE80" />
-        <text x="34" y="354" fontFamily="monospace" fontSize="7.5" fill="#4ADE80"
-          letterSpacing="1.5" fontWeight="700">QUICK WIN</text>
-        <text x="34" y="370" fontFamily="monospace" fontSize="9" fill="#CCCCCC">
-          Add FAQ schema → +2 positions
-        </text>
-        <text x="34" y="384" fontFamily="monospace" fontSize="7.5" fill="#3A6A3A">
-          Effort: 1–3 days · Impact: HIGH
-        </text>
-
-        {/* Citation sources strip */}
-        <rect x="22" y="404" width="376" height="30" fill="#111111" stroke="#191919" strokeWidth="1" />
-        <text x="32" y="424" fontFamily="monospace" fontSize="7.5" fill="#444" letterSpacing="1.5">CITATIONS</text>
-        <text x="110" y="424" fontFamily="monospace" fontSize="8" fill="var(--accent)" fontWeight="700">
-          12 domains tracked
-        </text>
-        <text x="302" y="424" fontFamily="monospace" fontSize="7" fill="#333">
-          Yelp, TripAdvisor…
-        </text>
-
-        {/* MCP API strip */}
-        <rect x="22" y="446" width="376" height="28" fill="none"
-          stroke="#222" strokeWidth="0.75" strokeDasharray="4 3" />
-        <text x="32" y="464" fontFamily="monospace" fontSize="7.5" fill="#333" letterSpacing="1">
-          MCP API
-        </text>
-        <text x="108" y="464" fontFamily="monospace" fontSize="7.5" fill="#333">
-          track_visibility() · audit_brand() · get_recommendations()
-        </text>
-
-        {/* ════════════════════════════════ */}
-        {/*  RIGHT PANEL  (x 442–1000)       */}
-        {/* ════════════════════════════════ */}
-
-        {/* Score label */}
-        <text x="450" y="68" fontFamily="monospace" fontSize="8" fill="#555"
-          letterSpacing="2.5">AI VISIBILITY SCORE™</text>
-
-        {/* Big score */}
-        <text x="450" y="118" fontFamily="monospace" fontSize="58" fill="var(--accent)"
-          fontWeight="700" letterSpacing="-3">73</text>
-        <text x="536" y="90" fontFamily="monospace" fontSize="15" fill="#333">/100</text>
-        <text x="536" y="110" fontFamily="monospace" fontSize="9" fill="#4ADE80">↑ +12 pts</text>
-        <text x="536" y="124" fontFamily="monospace" fontSize="7.5" fill="#333">vs last week</text>
-
-        {/* Progress bar */}
-        <rect x="450" y="128" width="530" height="9" fill="#181818" rx="2" />
-        <rect x="450" y="128" width="387" height="9" fill="var(--accent)" rx="2" opacity="0.85" />
-        <rect x="835" y="125" width="1" height="16" fill="#2A2A2A" />
-        <text x="842" y="136" fontFamily="monospace" fontSize="7" fill="#333">73%</text>
-
-        {/* Rankings label + divider */}
-        <text x="450" y="162" fontFamily="monospace" fontSize="8" fill="#555"
-          letterSpacing="2.5">GLOBAL RANKING</text>
-        <line x1="450" y1="168" x2="978" y2="168" stroke="#1A1A1A" strokeWidth="1" />
-
-        {/* Ranking rows */}
-        {rankRows.map((row, i) => {
-          const y = 186 + i * 40;
-          return (
-            <g
-              key={i}
-              style={{
-                opacity: mounted ? 1 : 0,
-                transition: `opacity 0.5s ease ${0.15 + i * 0.09}s`,
-              }}
-            >
-              {row.you && (
-                <>
-                  <rect x="450" y={y - 5} width="528" height="30"
-                    fill="rgba(180,90,0,0.07)" />
-                  <rect x="450" y={y - 5} width="2" height="30"
-                    fill="var(--accent)" />
-                </>
-              )}
-              <text x="460" y={y + 14} fontFamily="monospace" fontSize="8"
-                fill={row.you ? "var(--accent)" : "#444"} fontWeight="700">
-                {row.rank}
-              </text>
-              <text x="496" y={y + 14} fontFamily="monospace" fontSize="9.5"
-                fill={row.col} fontWeight={row.you ? "700" : "400"}>
-                {row.you ? "↳ " : ""}{row.name}
-              </text>
-              <rect x="662" y={y + 5} width={row.barW} height="7" rx="1"
-                fill={row.you ? "var(--accent)" : (row.dim ? "#252525" : "#2D2D2D")}
-                opacity={row.you ? 0.9 : 0.7} />
-              <text x="970" y={y + 14} fontFamily="monospace" fontSize="9.5"
-                fill={row.col} textAnchor="end"
-                fontWeight={row.you ? "700" : "400"}>
-                {row.score}
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Recommendations */}
-        <line x1="450" y1="388" x2="978" y2="388" stroke="#1A1A1A" strokeWidth="1" />
-        <text x="450" y="408" fontFamily="monospace" fontSize="8" fill="#555"
-          letterSpacing="2.5">RECOMMENDATIONS</text>
-
-        {(["→ Claim Google Business listing", "→ Get on Eater NY · Thrillist", "→ Add FAQ schema to site"] as const).map(
-          (rec, i) => (
-            <text key={i} x="450" y={426 + i * 16} fontFamily="monospace" fontSize="8"
-              fill={i === 0 ? "#AAAAAA" : i === 1 ? "#666" : "#444"}>
-              {rec}
-            </text>
-          )
-        )}
-
-        {/* AEO future teaser */}
-        <rect x="786" y="396" width="186" height="72" fill="#0A0B18"
-          stroke="#20204A" strokeWidth="0.75" strokeDasharray="3 2" />
-        <text x="796" y="414" fontFamily="monospace" fontSize="7.5"
-          fill="#5060CC" letterSpacing="1.5" fontWeight="700">AEO — PHASE 6</text>
-        <text x="796" y="430" fontFamily="monospace" fontSize="7" fill="#303060">
-          Citation share tracking
-        </text>
-        <text x="796" y="446" fontFamily="monospace" fontSize="7" fill="#303060">
-          Prompt cluster monitor
-        </text>
-        <text x="796" y="462" fontFamily="monospace" fontSize="7" fill="#303060">
-          Content scoring engine
-        </text>
-
-      </svg>
-    </>
+          <p className="text-[10px] mt-4 pt-3" style={{ color: "#666", borderTop: "1px solid #1A1A1A" }}>
+            → Claim your Google Business listing to close the gap
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }

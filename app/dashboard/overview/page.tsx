@@ -662,7 +662,7 @@ export default function DashboardPage() {
             </p>
 
             {history.length > 0 && (
-              <div className="mt-4 border border-[var(--border)] overflow-hidden rounded">
+              <div className="mt-4 border border-[var(--border)] overflow-hidden overflow-x-auto rounded">
                 <table className="w-full border-collapse">
                   <thead>
                     <tr className="bg-[var(--secondary)] border-b border-[var(--border)]">
@@ -809,7 +809,7 @@ function SettingsPanel() {
 
 function GlobalLeaderboardTable({ entries }: { entries: GlobalLeaderboardEntry[] }) {
   return (
-    <div className="border border-[var(--border)] overflow-hidden rounded">
+    <div className="border border-[var(--border)] overflow-hidden overflow-x-auto rounded">
       <table className="w-full border-collapse">
         <thead>
           <tr className="bg-[var(--secondary)] border-b border-[var(--border)]">
@@ -883,7 +883,7 @@ function LeaderboardTable({
   entries: { name: string; score: number }[];
 }) {
   return (
-    <div className="border border-[var(--border)] overflow-hidden rounded">
+    <div className="border border-[var(--border)] overflow-hidden overflow-x-auto rounded">
       <table className="w-full border-collapse">
         <thead>
           <tr className="bg-[var(--secondary)] border-b border-[var(--border)]">
@@ -931,7 +931,7 @@ function LeaderboardTable({
 
 function ConsensusTable({ entries }: { entries: ConsensusLeaderboardEntry[] }) {
   return (
-    <div className="border border-[var(--border)] overflow-hidden rounded">
+    <div className="border border-[var(--border)] overflow-hidden overflow-x-auto rounded">
       <table className="w-full border-collapse">
         <thead>
           <tr className="bg-[var(--secondary)] border-b border-[var(--border)]">

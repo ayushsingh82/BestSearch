@@ -205,8 +205,7 @@ export default function Pricing() {
         <PricingCard
           tier="STARTER"
           name="STARTER"
-          price="See pricing"
-          priceSuffix=""
+          price="$29"
           blurb="For individuals & small brands."
           btnLabel="Get Started →"
           features={PAID_FEATURES}
@@ -221,8 +220,7 @@ export default function Pricing() {
           tierBorderColor="var(--accent)"
           name="PRO"
           nameColor="var(--accent)"
-          price="See pricing"
-          priceSuffix=""
+          price="$49"
           priceColor="var(--accent)"
           blurb="For teams & agencies managing multiple brands."
           btnLabel="Get Started →"
