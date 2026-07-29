@@ -24,6 +24,23 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
   );
 }
 
+const DEMO = {
+  live_bots: 2,
+  bot_pageviews: 640,
+  pages: [
+    { path: "/", visitors: 120, views: 310 },
+    { path: "/blog/ai-search-visibility", visitors: 60, views: 150 },
+    { path: "/pricing", visitors: 40, views: 90 },
+  ],
+  bots: [
+    { name: "GPTBot", count: 210 },
+    { name: "PerplexityBot", count: 140 },
+    { name: "ClaudeBot", count: 90 },
+    { name: "OAI-SearchBot", count: 60 },
+    { name: "ChatGPT-User", count: 35 },
+  ],
+};
+
 const CATEGORY_COLOR: Record<string, string> = {
   training: "text-orange-400",
   search_indexing: "text-blue-400",
@@ -43,8 +60,10 @@ export default function LlmAnalyticsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const maxBot = data?.bots[0]?.count ?? 1;
-  const maxPage = data?.pages[0]?.views ?? 1;
+  const pages = data?.has_data ? data.pages : DEMO.pages;
+  const bots = data?.has_data ? data.bots : DEMO.bots;
+  const maxBot = bots[0]?.count ?? 1;
+  const maxPage = pages[0]?.views ?? 1;
 
   return (
     <div className="min-h-[calc(100vh-60px)]">
@@ -68,17 +87,21 @@ export default function LlmAnalyticsPage() {
               <InstallSnippet websiteId={data.site.website_id} />
 
               {!data.has_data && (
-                <div className="border border-[var(--border)] bg-[var(--card)] p-6">
+                <div className="flex items-center justify-between gap-3 border border-[var(--accent)]/40 bg-[var(--accent)]/5 p-4">
                   <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)]">
-                    No bot visits recorded yet — install the snippet above. AI crawlers (GPTBot, ClaudeBot,
-                    PerplexityBot, and friends) will start showing up here once they crawl your site.
+                    No bot visits recorded yet. Everything below is <strong className="text-[var(--foreground)]">example data</strong> —
+                    install the snippet above and real AI crawlers (GPTBot, ClaudeBot, PerplexityBot, and friends)
+                    will replace it.
                   </p>
+                  <span className="font-ibm-mono text-[10px] tracking-[1px] px-2 py-1 border border-[var(--accent)] text-[var(--accent)] shrink-0">
+                    EXAMPLE DATA
+                  </span>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-[2px] bg-[var(--border)] border border-[var(--border)]">
-                <StatCard label="Live Bots" value={data.live_bots} />
-                <StatCard label="Bot Pageviews" value={data.bot_pageviews.toLocaleString()} />
+                <StatCard label="Live Bots" value={data.has_data ? data.live_bots : DEMO.live_bots} />
+                <StatCard label="Bot Pageviews" value={(data.has_data ? data.bot_pageviews : DEMO.bot_pageviews).toLocaleString()} />
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
@@ -86,11 +109,11 @@ export default function LlmAnalyticsPage() {
                   <h3 className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-3">
                     Pages
                   </h3>
-                  {data.pages.length === 0 ? (
+                  {pages.length === 0 ? (
                     <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)]">No data yet</p>
                   ) : (
                     <div className="flex flex-col gap-2">
-                      {data.pages.map((p) => (
+                      {pages.map((p) => (
                         <div key={p.path} className="relative">
                           <div
                             className="absolute inset-y-0 left-0 bg-[var(--accent)]/10"
@@ -112,11 +135,11 @@ export default function LlmAnalyticsPage() {
                   <h3 className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] tracking-[1px] uppercase mb-3">
                     AI / Bots
                   </h3>
-                  {data.bots.length === 0 ? (
+                  {bots.length === 0 ? (
                     <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)]">No data yet</p>
                   ) : (
                     <div className="flex flex-col gap-2">
-                      {data.bots.map((b) => (
+                      {bots.map((b) => (
                         <div key={b.name} className="relative">
                           <div
                             className="absolute inset-y-0 left-0 bg-[var(--accent)]/10"

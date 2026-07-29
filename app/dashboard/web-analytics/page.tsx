@@ -27,6 +27,36 @@ function StatCard({ label, value }: { label: string; value: string | number }) {
   );
 }
 
+const DEMO: Omit<WebAnalytics, "site" | "has_data"> = {
+  live_visitors: 3,
+  visitors: 1240,
+  pageviews: 3860,
+  bounce_rate: 41.2,
+  pages: [
+    { key: "/", count: 980 },
+    { key: "/pricing", count: 410 },
+    { key: "/blog/ai-search-visibility", count: 260 },
+    { key: "/docs", count: 140 },
+  ],
+  referrers: [
+    { key: "Direct", count: 720 },
+    { key: "google.com", count: 380 },
+    { key: "chatgpt.com", count: 95 },
+    { key: "perplexity.ai", count: 45 },
+  ],
+  countries: [
+    { key: "US", count: 540 },
+    { key: "IN", count: 310 },
+    { key: "DE", count: 140 },
+    { key: "GB", count: 90 },
+  ],
+  devices: [
+    { key: "Desktop", count: 760 },
+    { key: "Mobile", count: 410 },
+    { key: "Tablet", count: 70 },
+  ],
+};
+
 function BreakdownTable({ title, rows }: { title: string; rows: { key: string; count: number }[] }) {
   const max = rows[0]?.count ?? 1;
   return (
@@ -92,25 +122,29 @@ export default function WebAnalyticsPage() {
               <InstallSnippet websiteId={data.site.website_id} />
 
               {!data.has_data && (
-                <div className="border border-[var(--border)] bg-[var(--card)] p-6">
+                <div className="flex items-center justify-between gap-3 border border-[var(--accent)]/40 bg-[var(--accent)]/5 p-4">
                   <p className="font-ibm-mono text-[12px] text-[var(--muted-foreground)]">
-                    Waiting for your first pageview — install the snippet above, then visit your site.
+                    Waiting for your first pageview. Everything below is <strong className="text-[var(--foreground)]">example data</strong> so
+                    you can see what this looks like — install the snippet above to replace it with your own.
                   </p>
+                  <span className="font-ibm-mono text-[10px] tracking-[1px] px-2 py-1 border border-[var(--accent)] text-[var(--accent)] shrink-0">
+                    EXAMPLE DATA
+                  </span>
                 </div>
               )}
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-[2px] bg-[var(--border)] border border-[var(--border)]">
-                <StatCard label="Live Visitors" value={data.live_visitors} />
-                <StatCard label="Visitors" value={data.visitors.toLocaleString()} />
-                <StatCard label="Pageviews" value={data.pageviews.toLocaleString()} />
-                <StatCard label="Bounce Rate" value={`${data.bounce_rate}%`} />
+                <StatCard label="Live Visitors" value={data.has_data ? data.live_visitors : DEMO.live_visitors} />
+                <StatCard label="Visitors" value={(data.has_data ? data.visitors : DEMO.visitors).toLocaleString()} />
+                <StatCard label="Pageviews" value={(data.has_data ? data.pageviews : DEMO.pageviews).toLocaleString()} />
+                <StatCard label="Bounce Rate" value={`${data.has_data ? data.bounce_rate : DEMO.bounce_rate}%`} />
               </div>
 
               <div className="grid md:grid-cols-2 gap-4">
-                <BreakdownTable title="Pages" rows={data.pages} />
-                <BreakdownTable title="Referrers" rows={data.referrers} />
-                <BreakdownTable title="Countries" rows={data.countries} />
-                <BreakdownTable title="Devices" rows={data.devices} />
+                <BreakdownTable title="Pages" rows={data.has_data ? data.pages : DEMO.pages} />
+                <BreakdownTable title="Referrers" rows={data.has_data ? data.referrers : DEMO.referrers} />
+                <BreakdownTable title="Countries" rows={data.has_data ? data.countries : DEMO.countries} />
+                <BreakdownTable title="Devices" rows={data.has_data ? data.devices : DEMO.devices} />
               </div>
             </>
           )}
