@@ -56,14 +56,8 @@ const NAV_ITEMS: NavItem[] = [
     href: "/dashboard/reddit-marketing",
     label: "Reddit Marketing",
     exact: false,
-    disabled: true,
-    badge: "SOON",
+    badge: "NEW",
     d: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z",
-    children: [
-      { label: "Threads & Mentions", disabled: true },
-      { label: "Reply Suggestions", disabled: true },
-      { label: "Community Fit Score", disabled: true },
-    ],
   },
 ];
 
@@ -156,7 +150,12 @@ export default function Sidebar() {
                   }`}
                 >
                   <Icon d={item.d} />
-                  {item.label}
+                  <span className="flex-1">{item.label}</span>
+                  {item.badge && (
+                    <span className="font-ibm-mono text-[9px] tracking-[1px] px-1.5 py-[1px] border border-[var(--accent)]/50 text-[var(--accent)]">
+                      {item.badge}
+                    </span>
+                  )}
                 </Link>
                 {hasChildren && (
                   <button

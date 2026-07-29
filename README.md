@@ -64,7 +64,7 @@ The dashboard is organized around a persistent sidebar:
 | **Sources** | Domains AI models cite in your category, aggregated across your entire scan history (not just the last scan). |
 | **Web Analytics** | Privacy-first human visitor analytics for a site you embed the tracking snippet on. |
 | **LLM Analytics** | Which AI bots — training, search-indexing, or live user-action — are crawling your site, with a full bot reference table. |
-| **Reddit Marketing** | Coming soon — surfaced threads, suggested replies, community fit scoring. |
+| **Reddit Marketing** | Search Reddit for threads relevant to your brand, score which subreddits are worth engaging with, and draft (never auto-post) suggested replies. Read-only by design — see `md/reddit-marketing/engine.md`. |
 
 ---
 
@@ -207,7 +207,7 @@ npm run dev
 | Web Analytics + LLM Analytics (tracking snippet, bot classification) | ✅ Done |
 | `/docs` — living product + engine documentation | ✅ Done |
 | Stripe checkout + webhook + quota enforcement | ✅ Done |
-| Reddit Marketing | 🔜 Roadmap |
+| Reddit Marketing (search, community fit, reply drafts) | ✅ Done — v1 |
 | Authority-weighted scoring, sentiment, competitor tracking | 🔜 Roadmap |
 | Weekly reports, Slack alerts, CSV export | ✅ Shipped (Slack alerts, CSV export, weekly digest) |
 
@@ -219,7 +219,7 @@ npm run dev
 |-------|--------|
 | **1 – MVP** | Auth, multi-engine scan, scoring, dashboard, Stripe. |
 | **2 – Intelligence** *(current)* | Citation persistence, Actions/Sources history, Web + LLM analytics, docs. |
-| **3 – Growth** | Reddit Marketing, authority-weighted scoring, sentiment, competitor tracking. |
+| **3 – Growth** | Reddit reply persistence + rate limiting, authority-weighted scoring, sentiment, competitor tracking. |
 
 ---
 
