@@ -857,6 +857,14 @@ function GlobalLeaderboardTable({ entries }: { entries: GlobalLeaderboardEntry[]
                         ⚠ {entry.negative_mentions} neg
                       </span>
                     )}
+                    {(entry.neutral_mentions ?? 0) > 0 && (
+                      <span
+                        className="font-ibm-mono text-[10px] px-1.5 py-0.5 border border-amber-800/60 text-amber-500 shrink-0"
+                        title={`Mentioned neutrally (e.g. "also available", "similar to") ${entry.neutral_mentions}× — scored at 60% weight`}
+                      >
+                        ◐ {entry.neutral_mentions} neutral
+                      </span>
+                    )}
                   </span>
                 </td>
                 <td className="font-ibm-mono text-[12px] text-[var(--accent)] px-4 py-3 text-right">

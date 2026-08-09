@@ -19,12 +19,21 @@ const ENGINE_BONUS: Record<string, number> = {
   gemini: 1,
 };
 
+// Positive mentions score in full; neutral mentions ("also available", "similar to X") count
+// but at reduced confidence; negative mentions ("avoid", "overrated") don't contribute at all.
+const SENTIMENT_WEIGHT: Record<string, number> = {
+  positive: 1,
+  neutral: 0.6,
+  negative: 0,
+};
+
 export type GlobalLeaderboardEntry = {
   name: string;
   score: number;
   mentions: number;
   engines: number;
   negative_mentions: number;
+  neutral_mentions: number;
 };
 
 function normalizeName(name: string): string {
@@ -43,14 +52,21 @@ export function calculateGlobalScore(
 ): GlobalLeaderboardEntry[] {
   const byNormalName: Record<
     string,
-    { name: string; score: number; engines: Set<string>; mentions: number; negative_mentions: number }
+    {
+      name: string;
+      score: number;
+      engines: Set<string>;
+      mentions: number;
+      negative_mentions: number;
+      neutral_mentions: number;
+    }
   > = {};
 
   for (const { engine, entities } of results) {
     const bonus = ENGINE_BONUS[engine.toLowerCase()] ?? 0;
     for (const e of entities) {
       const key = normalizeName(e.name);
-      const isNegative = e.sentiment === "negative";
+      const sentimentWeight = SENTIMENT_WEIGHT[e.sentiment] ?? 1;
       if (!byNormalName[key]) {
         byNormalName[key] = {
           name: e.name.trim(),
@@ -58,16 +74,16 @@ export function calculateGlobalScore(
           engines: new Set(),
           mentions: 0,
           negative_mentions: 0,
+          neutral_mentions: 0,
         };
       }
       const row = byNormalName[key];
       row.mentions += 1;
-      if (isNegative) {
-        // Negative mentions don't contribute to score or engine spread
-        row.negative_mentions += 1;
-      } else {
+      if (e.sentiment === "negative") row.negative_mentions += 1;
+      if (e.sentiment === "neutral") row.neutral_mentions += 1;
+      if (sentimentWeight > 0) {
         const weight = RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0;
-        row.score += weight + bonus;
+        row.score += (weight + bonus) * sentimentWeight;
         row.engines.add(engine);
       }
     }
@@ -76,10 +92,11 @@ export function calculateGlobalScore(
   return Object.values(byNormalName)
     .map((row) => ({
       name: row.name,
-      score: row.score,
+      score: Math.round(row.score * 100) / 100,
       mentions: row.mentions,
       engines: row.engines.size,
       negative_mentions: row.negative_mentions,
+      neutral_mentions: row.neutral_mentions,
     }))
     .sort((a, b) => b.score - a.score);
 }

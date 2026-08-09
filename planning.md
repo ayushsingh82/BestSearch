@@ -56,7 +56,7 @@ This is the differentiator. Analytics on its own is commodity — recommendation
 | DONE — Save target business per user in Supabase, not localStorage | `app/api/settings/route.ts` + migration `004`. Loads from Supabase on mount, debounced write on change, localStorage fallback. |
 | DONE — "Why am I missing?" deep dive when target isn't in any leaderboard | `lib/missingDiagnosis.ts` + `WhyMissingPanel` in dashboard. Per-engine root causes, leader comparison, priority action plan sorted by impact/effort. |
 | DONE — Pull actual cited URLs from Perplexity response and surface "who's citing your competitors" | `lib/citationAggregator.ts` + `CitationIntelligencePanel`. Top cited domains, gap domains (competitors cited but not you), per-brand citation breakdown. `perplexity.ts` now returns `{ content, citations[] }`. |
-| TODO — Sentiment / context of mentions, not just rank | Being mentioned as "avoid" hurts. Today we count it as a win. |
+| DONE — Sentiment / context of mentions, not just rank | `lib/sentimentParser.ts` now classifies every mention positive/neutral/negative (was binary positive/negative) and extracts a `context_snippet`. `globalScoring.ts` + `consensusEngine.ts` + `buildPerEngineLeaderboards` (`app/api/scan/route.ts`) score neutral mentions at 60% weight, exclude negative entirely. Dashboard leaderboard shows both ⚠ neg and ◐ neutral badges. |
 
 ---
 

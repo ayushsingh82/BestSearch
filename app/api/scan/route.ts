@@ -35,6 +35,12 @@ export type ScanResponse = {
   citation_intelligence?: CitationIntelligence;
 };
 
+const SENTIMENT_WEIGHT: Record<string, number> = {
+  positive: 1,
+  neutral: 0.6,
+  negative: 0,
+};
+
 function buildPerEngineLeaderboards(
   responses: { engine: string; ai_response: string }[]
 ): Record<string, { name: string; score: number }[]> {
@@ -43,8 +49,9 @@ function buildPerEngineLeaderboards(
     const entities = extractEntities(r.ai_response);
     if (!byEngine[r.engine]) byEngine[r.engine] = [];
     for (const e of entities) {
-      if (e.sentiment === "negative") continue; // don't score negative mentions
-      const weight = RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0;
+      const sentimentWeight = SENTIMENT_WEIGHT[e.sentiment] ?? 1;
+      if (sentimentWeight === 0) continue; // don't score negative mentions
+      const weight = (RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0) * sentimentWeight;
       const key = e.name.trim().toLowerCase();
       const existing = byEngine[r.engine].find(
         (x) => x.name.toLowerCase() === key

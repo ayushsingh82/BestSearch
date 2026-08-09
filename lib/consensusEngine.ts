@@ -13,6 +13,12 @@ const RANK_WEIGHTS: Record<number, number> = {
   10: 1,
 };
 
+const SENTIMENT_WEIGHT: Record<string, number> = {
+  positive: 1,
+  neutral: 0.6,
+  negative: 0,
+};
+
 export type ConsensusLeaderboardEntry = {
   name: string;
   consensus_score: number;
@@ -40,9 +46,10 @@ export function calculateConsensusLeaderboard(
 
   for (const { engine, entities } of results) {
     for (const e of entities) {
-      if (e.sentiment === "negative") continue; // negative mentions excluded from consensus
+      const sentimentWeight = SENTIMENT_WEIGHT[e.sentiment] ?? 1;
+      if (sentimentWeight === 0) continue; // negative mentions excluded from consensus
       const key = normalizeName(e.name);
-      const weight = RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0;
+      const weight = (RANK_WEIGHTS[Math.min(e.rank, 10)] ?? 0) * sentimentWeight;
       if (!byNormalName[key]) {
         byNormalName[key] = { name: e.name.trim(), engines: new Set(), rankScores: [] };
       }
