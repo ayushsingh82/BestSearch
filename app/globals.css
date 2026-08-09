@@ -66,6 +66,45 @@ html.light {
   color-scheme: light;
 }
 
+/* ── Dashboard mockup tokens (Hero + Showcase panel screenshots) ── */
+.dashboard-mock {
+  --mock-bg: #0a0a0a;
+  --mock-chrome-bg: #101010;
+  --mock-chrome-border: #1e1e1e;
+  --mock-border: #1a1a1a;
+  --mock-border-soft: #161616;
+  --mock-panel-bg: #141414;
+  --mock-track-bg: #181818;
+  --mock-avatar-bg: #151515;
+  --mock-text: #ededed;
+  --mock-text-secondary: #cccccc;
+  --mock-text-muted: #888888;
+  --mock-text-dim: #666666;
+  --mock-text-faint: #555555;
+  --mock-text-faintest: #3a3a3a;
+  --mock-text-whisper: #444444;
+  --mock-text-ghost: #333333;
+}
+
+html.light .dashboard-mock {
+  --mock-bg: #fafafa;
+  --mock-chrome-bg: #f2f2f2;
+  --mock-chrome-border: #e3e3e3;
+  --mock-border: #eaeaea;
+  --mock-border-soft: #f0f0f0;
+  --mock-panel-bg: #f2f2f2;
+  --mock-track-bg: #e6e6e6;
+  --mock-avatar-bg: #ffffff;
+  --mock-text: #141414;
+  --mock-text-secondary: #333333;
+  --mock-text-muted: #6b6b6b;
+  --mock-text-dim: #8a8a8a;
+  --mock-text-faint: #9a9a9a;
+  --mock-text-faintest: #cdcdcd;
+  --mock-text-whisper: #adadad;
+  --mock-text-ghost: #c7c7c7;
+}
+
 @theme inline {
   --font-sans: var(--font-space-grotesk), "Space Grotesk", sans-serif;
   --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;

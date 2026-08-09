@@ -67,9 +67,6 @@ interface FeatureCardProps {
   icon: ReactNode;
   title: string;
   description: string;
-  tag: string;
-  tagColor: string;
-  tagHref?: string;
   bgColor?: string;
   borderColor?: string;
   disabled?: boolean;
@@ -79,18 +76,10 @@ function FeatureCard({
   icon,
   title,
   description,
-  tag,
-  tagColor,
-  tagHref,
   bgColor = "var(--card)",
   borderColor = "var(--border)",
   disabled = false,
 }: FeatureCardProps) {
-  const tagEl = (
-    <span className="font-ibm-mono text-[11px] tracking-[2px]" style={{ color: tagColor }}>
-      {tag}
-    </span>
-  );
   return (
     <div
       className={`group flex flex-col gap-5 p-8 md:p-[32px] border w-full md:h-[320px] bg-[var(--feature-bg)] transition-colors duration-200 ${
@@ -107,18 +96,6 @@ function FeatureCard({
       <p className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 group-hover:text-[var(--accent-foreground)]/90 tracking-[1px] leading-[1.6] transition-colors duration-200">
         {description}
       </p>
-      <div
-        className="flex items-center justify-center h-[28px] px-[12px] bg-[var(--secondary)] border w-fit"
-        style={{ borderColor: tagColor }}
-      >
-        {tagHref ? (
-          <a href={tagHref} className="font-ibm-mono text-[11px] tracking-[2px] hover:opacity-90" style={{ color: tagColor }}>
-            {tag}
-          </a>
-        ) : (
-          tagEl
-        )}
-      </div>
     </div>
   );
 }
@@ -140,39 +117,23 @@ export default function Features() {
           icon={<IconTrack />}
           title="Multi-Engine Tracking"
           description="See exactly where your brand appears in ChatGPT, Perplexity, Gemini, and Claude responses — with rank, score, and mention context per engine."
-          tag="Run a Scan →"
-          tagColor="var(--muted-foreground)"
-          borderColor="var(--muted-foreground)"
-          tagHref="/dashboard"
         />
         <FeatureCard
           icon={<IconScore />}
           title="AI Visibility Score™"
           description="Your brand's overall presence in AI answers, aggregated across all engines. Track it weekly, compare to competitors, and watch it climb."
-          tag="View Dashboard →"
-          tagColor="var(--muted-foreground)"
           bgColor="var(--card)"
-          borderColor="var(--muted-foreground)"
-          tagHref="/dashboard"
         />
         <FeatureCard
           icon={<IconPlaybook />}
           title="GEO Recommendations"
           description="Per-engine root-cause analysis explains why you're missing — and gives you a prioritised fix list with effort and impact estimates."
-          tag="Get Your Playbook →"
-          tagColor="var(--muted-foreground)"
-          borderColor="var(--muted-foreground)"
-          tagHref="/dashboard"
         />
         <FeatureCard
           icon={<IconReddit />}
           title="Reddit Marketing"
           description="Find and join the Reddit conversations your buyers are already having — surfaced threads, suggested replies, and community fit scoring."
-          tag="Explore →"
-          tagColor="var(--muted-foreground)"
           bgColor="var(--card)"
-          borderColor="var(--muted-foreground)"
-          tagHref="/dashboard/reddit-marketing"
         />
       </div>
     </section>

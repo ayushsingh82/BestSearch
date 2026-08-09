@@ -4,13 +4,13 @@ import SectionHeader from "./SectionHeader";
 function PanelChrome({ caption }: { caption: string }) {
   return (
     <>
-      <rect width="280" height="160" fill="#0A0A0A" />
-      <rect width="280" height="22" fill="#101010" />
-      <line x1="0" y1="22" x2="280" y2="22" stroke="#1E1E1E" strokeWidth="1" />
+      <rect width="280" height="160" fill="var(--mock-bg)" />
+      <rect width="280" height="22" fill="var(--mock-chrome-bg)" />
+      <line x1="0" y1="22" x2="280" y2="22" stroke="var(--mock-chrome-border)" strokeWidth="1" />
       <circle cx="12" cy="11" r="3" fill="#FF5F57" />
       <circle cx="22" cy="11" r="3" fill="#FEBC2E" />
       <circle cx="32" cy="11" r="3" fill="#28C840" />
-      <text x="46" y="15" fontFamily="monospace" fontSize="7" fill="#555" letterSpacing="1.5">
+      <text x="46" y="15" fontFamily="monospace" fontSize="7" fill="var(--mock-text-faint)" letterSpacing="1.5">
         {caption}
       </text>
     </>
@@ -21,18 +21,18 @@ function TrendVisual() {
   return (
     <svg viewBox="0 0 280 160" className="w-full h-full">
       <PanelChrome caption="AI SHARE OF VOICE — 30 DAYS" />
-      <text x="16" y="42" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">+41%</text>
-      <text x="16" y="56" fontFamily="monospace" fontSize="7" fill="#444" letterSpacing="1">VS. LAST MONTH</text>
+      <text x="16" y="38" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">+41%</text>
+      <text x="16" y="50" fontFamily="monospace" fontSize="7" fill="var(--mock-text-whisper)" letterSpacing="1">VS. LAST MONTH</text>
 
-      <g transform="translate(16,66)">
-        <line x1="0" y1="20" x2="248" y2="20" stroke="#1A1A1A" strokeWidth="1" />
-        <line x1="0" y1="45" x2="248" y2="45" stroke="#1A1A1A" strokeWidth="1" />
-        <line x1="0" y1="70" x2="248" y2="70" stroke="#1A1A1A" strokeWidth="1" />
+      <g transform="translate(16,60)">
+        <line x1="0" y1="20" x2="248" y2="20" stroke="var(--mock-border)" strokeWidth="1" />
+        <line x1="0" y1="45" x2="248" y2="45" stroke="var(--mock-border)" strokeWidth="1" />
+        <line x1="0" y1="70" x2="248" y2="70" stroke="var(--mock-border)" strokeWidth="1" />
         <path
           d="M0,66 L35,58 L70,50 L105,40 L140,30 L175,18 L212,8 L248,2"
           fill="none"
           stroke="var(--accent)"
-          strokeWidth="2"
+          strokeWidth="1.5"
           strokeLinecap="round"
         />
         <path
@@ -42,7 +42,7 @@ function TrendVisual() {
         />
         <circle cx="248" cy="2" r="3" fill="var(--accent)" />
         {["WK1", "WK2", "WK3", "WK4", "WK5", "WK6"].map((wk, i) => (
-          <text key={wk} x={i * 50} y="90" fontFamily="monospace" fontSize="6.5" fill="#3A3A3A">
+          <text key={wk} x={i * 50} y="90" fontFamily="monospace" fontSize="6.5" fill="var(--mock-text-faintest)">
             {wk}
           </text>
         ))}
@@ -62,27 +62,27 @@ function BarCompareVisual() {
   return (
     <svg viewBox="0 0 280 160" className="w-full h-full">
       <PanelChrome caption="AI REFERRAL TRAFFIC BY ENGINE" />
-      <text x="16" y="42" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">5.2X</text>
-      <text x="16" y="56" fontFamily="monospace" fontSize="7" fill="#444" letterSpacing="1">MORE REFERRAL TRAFFIC</text>
+      <text x="16" y="38" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">5.2X</text>
+      <text x="16" y="50" fontFamily="monospace" fontSize="7" fill="var(--mock-text-whisper)" letterSpacing="1">MORE REFERRAL TRAFFIC</text>
 
-      <line x1="16" y1={chartBottom} x2="264" y2={chartBottom} stroke="#1E1E1E" strokeWidth="1" />
+      <line x1="16" y1={chartBottom} x2="264" y2={chartBottom} stroke="var(--mock-chrome-border)" strokeWidth="1" />
       {bars.map((b, i) => {
         const x = 34 + i * 60;
         const isMax = b.val === Math.max(...bars.map((x2) => x2.val));
         return (
           <g key={b.label}>
             <rect
-              x={x}
+              x={x + 4}
               y={chartBottom - b.h}
-              width="20"
+              width="12"
               height={b.h}
               fill="var(--accent)"
               opacity={isMax ? 1 : 0.35}
             />
-            <text x={x + 10} y={chartBottom - b.h - 6} textAnchor="middle" fontFamily="monospace" fontSize="7.5" fill={isMax ? "var(--accent)" : "#555"} fontWeight="600">
+            <text x={x + 10} y={chartBottom - b.h - 6} textAnchor="middle" fontFamily="monospace" fontSize="7.5" fill={isMax ? "var(--accent)" : "var(--mock-text-faint)"} fontWeight="600">
               {b.val}
             </text>
-            <text x={x + 10} y={chartBottom + 12} textAnchor="middle" fontFamily="monospace" fontSize="7" fill="#555" letterSpacing="0.5">
+            <text x={x + 10} y={chartBottom + 12} textAnchor="middle" fontFamily="monospace" fontSize="7" fill="var(--mock-text-faint)" letterSpacing="0.5">
               {b.label}
             </text>
           </g>
@@ -102,18 +102,18 @@ function LeaderboardVisual() {
   return (
     <svg viewBox="0 0 280 160" className="w-full h-full">
       <PanelChrome caption="AGENCY DASHBOARD — 27 CLIENTS" />
-      <text x="16" y="42" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">27</text>
-      <text x="16" y="56" fontFamily="monospace" fontSize="7" fill="#444" letterSpacing="1">CLIENTS MONITORED</text>
+      <text x="16" y="38" fontFamily="monospace" fontSize="15" fill="var(--accent)" fontWeight="600">27</text>
+      <text x="16" y="50" fontFamily="monospace" fontSize="7" fill="var(--mock-text-whisper)" letterSpacing="1">CLIENTS MONITORED</text>
 
-      <g transform="translate(16,66)">
+      <g transform="translate(16,60)">
         {rows.map((row, i) => {
           const y = i * 20;
           return (
             <g key={row.name}>
-              <text x="0" y={y + 9} fontFamily="monospace" fontSize="7.5" fill="#666">{row.name}</text>
-              <rect x="66" y={y + 4} width="140" height="5" rx="1" fill="#1A1A1A" />
-              <rect x="66" y={y + 4} width={140 * row.w} height="5" rx="1" fill="var(--accent)" opacity={i === 0 ? 1 : 0.5} />
-              <text x="214" y={y + 9} fontFamily="monospace" fontSize="7.5" fill={i === 0 ? "var(--accent)" : "#666"} fontWeight="600">
+              <text x="0" y={y + 9} fontFamily="monospace" fontSize="7.5" fill="var(--mock-text-dim)">{row.name}</text>
+              <rect x="66" y={y + 5.5} width="140" height="3" rx="1" fill="var(--mock-track-bg)" />
+              <rect x="66" y={y + 5.5} width={140 * row.w} height="3" rx="1" fill="var(--accent)" opacity={i === 0 ? 1 : 0.5} />
+              <text x="214" y={y + 9} fontFamily="monospace" fontSize="7.5" fill={i === 0 ? "var(--accent)" : "var(--mock-text-dim)"} fontWeight="600">
                 {row.val}
               </text>
             </g>
@@ -138,7 +138,7 @@ function RadialVisual() {
       <PanelChrome caption="AI INFLUENCE MAP — ENGINE BREAKDOWN" />
 
       <g transform="translate(64,90)">
-        <circle cx="0" cy="0" r={r} fill="none" stroke="#1A1A1A" strokeWidth="7" />
+        <circle cx="0" cy="0" r={r} fill="none" stroke="var(--mock-border)" strokeWidth="5" />
         {segments.map((s) => (
           <circle
             key={s.label}
@@ -147,21 +147,21 @@ function RadialVisual() {
             r={r}
             fill="none"
             stroke={s.color}
-            strokeWidth="7"
+            strokeWidth="5"
             strokeDasharray={`${(s.dash / 100) * c} ${c}`}
             strokeDashoffset={-((s.offset / 100) * c)}
             transform="rotate(-90 0 0)"
           />
         ))}
-        <text x="0" y="-2" textAnchor="middle" fontFamily="monospace" fontSize="14" fill="var(--foreground)" fontWeight="600">4</text>
-        <text x="0" y="10" textAnchor="middle" fontFamily="monospace" fontSize="6" fill="#555" letterSpacing="0.5">ENGINES</text>
+        <text x="0" y="-2" textAnchor="middle" fontFamily="monospace" fontSize="14" fill="var(--mock-text)" fontWeight="600">4</text>
+        <text x="0" y="10" textAnchor="middle" fontFamily="monospace" fontSize="6" fill="var(--mock-text-faint)" letterSpacing="0.5">ENGINES</text>
       </g>
 
       <g transform="translate(146,58)">
         {segments.map((s, i) => (
           <g key={s.label} transform={`translate(0, ${i * 20})`}>
             <rect width="6" height="6" fill={s.color} />
-            <text x="11" y="6" fontFamily="monospace" fontSize="7" fill="#888" letterSpacing="0.5">
+            <text x="11" y="6" fontFamily="monospace" fontSize="7" fill="var(--mock-text-muted)" letterSpacing="0.5">
               {s.label}
             </text>
             <text x="112" y="6" textAnchor="end" fontFamily="monospace" fontSize="7" fill={s.color} fontWeight="600">
@@ -249,26 +249,28 @@ export default function Showcase() {
             className="flex flex-col gap-[24px] p-6 md:p-[40px] w-full border-2"
             style={{ backgroundColor: s.bg, borderColor: s.border }}
           >
-            <div className="flex items-center justify-center h-[220px] md:h-[260px] w-full">
+            <div className="dashboard-mock flex items-center justify-center h-[220px] md:h-[260px] w-full">
               <s.Visual />
             </div>
-            <div className="flex items-center justify-between w-full">
-              <div
-                className="flex items-center justify-center h-[24px] px-[10px] border"
-                style={{ backgroundColor: s.tagBg, borderColor: s.tagBorder || "transparent" }}
-              >
-                <span className="font-ibm-mono text-[9px] font-bold tracking-[1px]" style={{ color: s.tagColor }}>
-                  {s.tag}
+            <div className="flex flex-col gap-[8px]">
+              <div className="flex items-center justify-between w-full">
+                <div
+                  className="flex items-center justify-center h-[24px] px-[10px] border"
+                  style={{ backgroundColor: s.tagBg, borderColor: s.tagBorder || "transparent" }}
+                >
+                  <span className="font-ibm-mono text-[9px] font-bold tracking-[1px]" style={{ color: s.tagColor }}>
+                    {s.tag}
+                  </span>
+                </div>
+                <span className="font-ibm-mono text-[11px] tracking-[2px]" style={{ color: s.idxColor }}>
+                  {s.idx}
                 </span>
               </div>
-              <span className="font-ibm-mono text-[11px] tracking-[2px]" style={{ color: s.idxColor }}>
-                {s.idx}
-              </span>
+              <h3 className="font-grotesk text-[20px] font-bold text-foreground tracking-[1px] leading-[1.2] whitespace-pre-line">
+                {s.title}
+              </h3>
+              <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[1px]">{s.by}</p>
             </div>
-            <h3 className="font-grotesk text-[20px] font-bold text-foreground tracking-[1px] leading-[1.2] whitespace-pre-line">
-              {s.title}
-            </h3>
-            <p className="font-ibm-mono text-[11px] text-muted-foreground tracking-[1px]">{s.by}</p>
           </div>
         ))}
       </div>

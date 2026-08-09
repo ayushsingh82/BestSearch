@@ -42,7 +42,7 @@ export default function Hero() {
     <section className="relative flex flex-col items-center w-full bg-background py-16 px-6 md:py-[100px] md:px-[120px] overflow-hidden">
 
       {/* Badge */}
-      <div className="flex items-center gap-[8px] h-[30px] px-[14px] bg-secondary border border-border">
+      <div className="flex items-center gap-[8px] h-[30px] px-[14px] bg-transparent border border-border">
         <div className="w-[6px] h-[6px] bg-accent shrink-0" />
         <span className="font-ibm-mono text-[9px] md:text-[10px] font-bold text-accent tracking-[2px] whitespace-nowrap">
           GEO · AEO · MCP — AI VISIBILITY PLATFORM
@@ -151,12 +151,12 @@ function Sparkline() {
 }
 
 function GeoTrackerMock({ mounted }: { mounted: boolean }) {
-  type EngineRow = { name: string; rank: string; score: number; color: string };
+  type EngineRow = { name: string; rank: string; score: number; color: string; image: string };
   const engineRows: EngineRow[] = [
-    { name: "Perplexity", rank: "#1", score: 89, color: "var(--accent)" },
-    { name: "GPT-4o", rank: "#2", score: 76, color: "#4ADE80" },
-    { name: "Claude", rank: "#3", score: 58, color: "#C084FC" },
-    { name: "Gemini", rank: "#4", score: 41, color: "#60A5FA" },
+    { name: "Perplexity", rank: "#1", score: 89, color: "var(--accent)", image: agents.find((a) => a.name === "Perplexity")!.image },
+    { name: "GPT-4o", rank: "#2", score: 76, color: "#4ADE80", image: agents.find((a) => a.name === "ChatGPT")!.image },
+    { name: "Claude", rank: "#3", score: 58, color: "#C084FC", image: agents.find((a) => a.name === "Claude")!.image },
+    { name: "Gemini", rank: "#4", score: 41, color: "#60A5FA", image: agents.find((a) => a.name === "Gemini")!.image },
   ];
 
   type RankRow = { rank: string; name: string; score: number; pct: number; you?: boolean; dim?: boolean };
@@ -169,9 +169,9 @@ function GeoTrackerMock({ mounted }: { mounted: boolean }) {
   ];
 
   return (
-    <div style={{ background: "#0A0A0A" }} className="font-mono">
+    <div className="dashboard-mock font-mono" style={{ background: "var(--mock-bg)" }}>
       {/* Top chrome bar */}
-      <div className="flex items-center gap-2 h-11 px-4" style={{ background: "#101010", borderBottom: "1px solid #1E1E1E" }}>
+      <div className="flex items-center gap-2 h-11 px-4" style={{ background: "var(--mock-chrome-bg)", borderBottom: "1px solid var(--mock-chrome-border)" }}>
         <span className="w-[10px] h-[10px] rounded-full" style={{ background: "#FF5F57" }} />
         <span className="w-[10px] h-[10px] rounded-full" style={{ background: "#FEBC2E" }} />
         <span className="w-[10px] h-[10px] rounded-full" style={{ background: "#28C840" }} />
@@ -185,16 +185,16 @@ function GeoTrackerMock({ mounted }: { mounted: boolean }) {
 
       <div className="flex flex-col md:flex-row">
         {/* Left: the scan */}
-        <div className="flex-1 p-5 md:p-6 md:border-r" style={{ borderColor: "#1A1A1A" }}>
+        <div className="flex-1 p-5 md:p-6 md:border-r" style={{ borderColor: "var(--mock-border)" }}>
           <span className="block text-[10px] font-bold tracking-[2px] mb-2" style={{ color: "var(--accent)" }}>
             TRACKING QUERY
           </span>
-          <div className="px-4 py-3 mb-3" style={{ background: "#141414", borderLeft: "2px solid var(--accent)" }}>
-            <span className="text-[14px] md:text-[15px]" style={{ color: "#EDEDED" }}>
+          <div className="px-4 py-3 mb-3" style={{ background: "var(--mock-panel-bg)", borderLeft: "2px solid var(--accent)" }}>
+            <span className="text-[14px] md:text-[15px]" style={{ color: "var(--mock-text)" }}>
               best coffee shops in NYC
             </span>
           </div>
-          <p className="text-[10px] mb-5 leading-relaxed" style={{ color: "#555" }}>
+          <p className="text-[10px] mb-5 leading-relaxed" style={{ color: "var(--mock-text-faint)" }}>
             → expanded into 15 intent variations, scanned across 4 AI engines
           </p>
 
@@ -204,22 +204,22 @@ function GeoTrackerMock({ mounted }: { mounted: boolean }) {
                 key={row.name}
                 className="flex items-center gap-3 py-3"
                 style={{
-                  borderBottom: i < engineRows.length - 1 ? "1px solid #161616" : "none",
+                  borderBottom: i < engineRows.length - 1 ? "1px solid var(--mock-border-soft)" : "none",
                   opacity: mounted ? 1 : 0,
                   transition: `opacity 0.5s ease ${0.1 + i * 0.08}s`,
                 }}
               >
                 <span
-                  className="flex items-center justify-center w-8 h-8 rounded-full shrink-0 text-[13px] font-bold"
-                  style={{ border: `1.5px solid ${row.color}`, color: row.color, background: "#151515" }}
+                  className="flex items-center justify-center w-8 h-8 rounded-full shrink-0 overflow-hidden"
+                  style={{ border: `1.5px solid ${row.color}`, background: "var(--mock-avatar-bg)" }}
                 >
-                  {row.name[0]}
+                  <img src={row.image} alt={row.name} className="w-full h-full object-cover" />
                 </span>
                 <span className="w-[74px] shrink-0">
-                  <span className="block text-[11px]" style={{ color: "#888" }}>{row.name}</span>
-                  <span className="block text-[16px] font-bold" style={{ color: "#EDEDED" }}>{row.rank}</span>
+                  <span className="block text-[11px]" style={{ color: "var(--mock-text-muted)" }}>{row.name}</span>
+                  <span className="block text-[16px] font-bold" style={{ color: "var(--mock-text)" }}>{row.rank}</span>
                 </span>
-                <span className="flex-1 h-[8px] rounded-sm overflow-hidden" style={{ background: "#181818" }}>
+                <span className="flex-1 h-[4px] rounded-sm overflow-hidden" style={{ background: "var(--mock-track-bg)" }}>
                   <span
                     className="block h-full rounded-sm"
                     style={{ width: `${row.score}%`, background: row.color, opacity: 0.9 }}
@@ -235,13 +235,13 @@ function GeoTrackerMock({ mounted }: { mounted: boolean }) {
           <div className="flex items-center gap-2 mt-4">
             <span className="w-2 h-2 rounded-full" style={{ background: "#4ADE80" }} />
             <span className="text-[10px] tracking-[1px]" style={{ color: "#4ADE80" }}>SCAN COMPLETE</span>
-            <span className="text-[10px]" style={{ color: "#444" }}>· 2s ago</span>
+            <span className="text-[10px]" style={{ color: "var(--mock-text-whisper)" }}>· 2s ago</span>
           </div>
         </div>
 
         {/* Right: the score */}
         <div className="flex-1 p-5 md:p-6">
-          <span className="block text-[10px] font-bold tracking-[2px] mb-3" style={{ color: "#555" }}>
+          <span className="block text-[10px] font-bold tracking-[2px] mb-3" style={{ color: "var(--mock-text-faint)" }}>
             AI VISIBILITY SCORE™
           </span>
 
@@ -249,25 +249,25 @@ function GeoTrackerMock({ mounted }: { mounted: boolean }) {
             <span className="text-[52px] md:text-[58px] font-bold leading-none tracking-tight" style={{ color: "var(--accent)" }}>
               73
             </span>
-            <span className="text-[14px] mb-1" style={{ color: "#333" }}>/100</span>
+            <span className="text-[14px] mb-1" style={{ color: "var(--mock-text-ghost)" }}>/100</span>
             <span className="flex flex-col mb-1 ml-1">
               <span className="text-[11px] font-bold" style={{ color: "#4ADE80" }}>↑ +12 pts</span>
-              <span className="text-[9px]" style={{ color: "#444" }}>vs last week</span>
+              <span className="text-[9px]" style={{ color: "var(--mock-text-whisper)" }}>vs last week</span>
             </span>
           </div>
 
-          <div className="h-[9px] rounded-sm overflow-hidden mb-5" style={{ background: "#181818" }}>
+          <div className="h-[5px] rounded-sm overflow-hidden mb-5" style={{ background: "var(--mock-track-bg)" }}>
             <div className="h-full rounded-sm" style={{ width: "73%", background: "var(--accent)", opacity: 0.9 }} />
           </div>
 
-          <span className="block text-[9px] font-bold tracking-[1.5px] mb-1" style={{ color: "#444" }}>
+          <span className="block text-[9px] font-bold tracking-[1.5px] mb-1" style={{ color: "var(--mock-text-whisper)" }}>
             8-WEEK TREND
           </span>
           <div className="mb-5 max-w-[220px]">
             <Sparkline />
           </div>
 
-          <span className="block text-[10px] font-bold tracking-[2px] mb-2 pt-1" style={{ color: "#555", borderTop: "1px solid #1A1A1A" }}>
+          <span className="block text-[10px] font-bold tracking-[2px] mb-2 pt-1" style={{ color: "var(--mock-text-faint)", borderTop: "1px solid var(--mock-border)" }}>
             GLOBAL RANKING
           </span>
 
@@ -284,24 +284,24 @@ function GeoTrackerMock({ mounted }: { mounted: boolean }) {
                   transition: `opacity 0.5s ease ${0.15 + i * 0.09}s`,
                 }}
               >
-                <span className="text-[9px] font-bold w-5 shrink-0" style={{ color: row.you ? "var(--accent)" : "#555" }}>
+                <span className="text-[9px] font-bold w-5 shrink-0" style={{ color: row.you ? "var(--accent)" : "var(--mock-text-faint)" }}>
                   {row.rank}
                 </span>
                 <span
                   className="text-[11px] w-[92px] shrink-0 truncate"
-                  style={{ color: row.you ? "var(--accent)" : row.dim ? "#888" : "#CCC", fontWeight: row.you ? 700 : 400 }}
+                  style={{ color: row.you ? "var(--accent)" : row.dim ? "var(--mock-text-muted)" : "var(--mock-text-secondary)", fontWeight: row.you ? 700 : 400 }}
                 >
                   {row.you ? "↳ " : ""}{row.name}
                 </span>
-                <span className="flex-1 h-[6px] rounded-sm overflow-hidden" style={{ background: "#181818" }}>
+                <span className="flex-1 h-[3px] rounded-sm overflow-hidden" style={{ background: "var(--mock-track-bg)" }}>
                   <span
                     className="block h-full rounded-sm"
-                    style={{ width: `${row.pct}%`, background: row.you ? "var(--accent)" : row.dim ? "#333" : "#3A3A3A" }}
+                    style={{ width: `${row.pct}%`, background: row.you ? "var(--accent)" : row.dim ? "var(--mock-text-ghost)" : "var(--mock-text-faintest)" }}
                   />
                 </span>
                 <span
                   className="text-[11px] w-6 text-right shrink-0"
-                  style={{ color: row.you ? "var(--accent)" : "#CCC", fontWeight: row.you ? 700 : 400 }}
+                  style={{ color: row.you ? "var(--accent)" : "var(--mock-text-secondary)", fontWeight: row.you ? 700 : 400 }}
                 >
                   {row.score}
                 </span>
@@ -309,7 +309,7 @@ function GeoTrackerMock({ mounted }: { mounted: boolean }) {
             ))}
           </div>
 
-          <p className="text-[10px] mt-4 pt-3" style={{ color: "#666", borderTop: "1px solid #1A1A1A" }}>
+          <p className="text-[10px] mt-4 pt-3" style={{ color: "var(--mock-text-dim)", borderTop: "1px solid var(--mock-border)" }}>
             → Claim your Google Business listing to close the gap
           </p>
         </div>
