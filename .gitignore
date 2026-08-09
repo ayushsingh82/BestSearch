@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# mcp-server (separate package, own deps/build output)
+/mcp-server/node_modules
+/mcp-server/dist

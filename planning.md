@@ -133,7 +133,7 @@ Competitor 1 already has production MCP. This is the highest-leverage gap to clo
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| TODO — MCP server exposing core primitives | `track_visibility()`, `audit_brand()`, `get_recommendations()` as LLM-readable MCP tools | Works with Claude, ChatGPT agents, any MCP-compatible agent framework |
+| DONE — MCP server exposing core primitives | `track_visibility()`, `audit_brand()`, `get_recommendations()` as LLM-readable MCP tools, in `../mcp-server/` (sibling to `my-app`) | Thin HTTP client over `/api/scan` + new `/api/scan/[id]/recommendations`. Works with Claude, ChatGPT agents, any MCP-compatible agent framework. |
 | TODO — Per-agent auth scoping | Each agent credential limited to specific tools + rate limits; full audit log | Required for enterprise/agency security |
 | TODO — Structured error responses for agent retry | Errors include context: "cache miss, retry in 5s" vs "quota exceeded, upgrade required" | Not just HTTP status codes |
 | TODO — Developer tier pricing | Charge per scan via API; MCP access as paid add-on | Unlocks agency and builder market |

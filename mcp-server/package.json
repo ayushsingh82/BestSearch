@@ -1,0 +1,24 @@
+{
+  "name": "bestsearch-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server exposing BestSearch GEO visibility primitives (track_visibility, audit_brand, get_recommendations) to Claude, ChatGPT agents, and any MCP-compatible client.",
+  "bin": {
+    "bestsearch-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsx": "^4.19.2",
+    "typescript": "^5"
+  }
+}
