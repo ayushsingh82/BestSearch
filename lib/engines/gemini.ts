@@ -5,7 +5,7 @@ export async function runGemini(prompt: string): Promise<string> {
   if (!key) throw new Error("GEMINI_API_KEY is not set");
 
   const res = await axios.post(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${key}`,
     {
       contents: [{ parts: [{ text: prompt }] }],
     },

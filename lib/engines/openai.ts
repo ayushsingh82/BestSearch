@@ -7,7 +7,7 @@ export async function runOpenAI(prompt: string): Promise<string> {
   const openai = new OpenAI({ apiKey: key });
 
   const res = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: "gpt-5.6-luna",
     messages: [{ role: "user", content: prompt }],
   });
 

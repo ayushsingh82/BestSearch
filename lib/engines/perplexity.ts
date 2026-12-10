@@ -8,7 +8,7 @@ export async function runPerplexity(prompt: string): Promise<EngineResult> {
   const res = await axios.post(
     "https://api.perplexity.ai/chat/completions",
     {
-      model: "sonar-medium-online",
+      model: "sonar",
       messages: [{ role: "user", content: prompt }],
     },
     {

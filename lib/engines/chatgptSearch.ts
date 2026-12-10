@@ -9,7 +9,7 @@ export async function runChatGptSearch(prompt: string): Promise<EngineResult> {
   const openai = new OpenAI({ apiKey: key });
 
   const res = await openai.responses.create({
-    model: "gpt-4o-mini",
+    model: "gpt-5.6-luna",
     tools: [{ type: "web_search" }],
     input: prompt,
   });

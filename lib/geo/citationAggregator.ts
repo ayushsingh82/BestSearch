@@ -40,11 +40,12 @@ export function aggregateCitations(
   responses: { engine: string; ai_response: string; citations: string[] }[],
   targetBrand?: string
 ): CitationIntelligence {
-  const perplexityResponses = responses.filter(
-    (r) => r.engine === "perplexity" && r.citations.length > 0
-  );
+  // Only perplexity and chatgpt_search return real citation URLs today (see
+  // lib/engines/index.ts) — other engines always report citations: [], so this
+  // naturally excludes them without hardcoding engine names here.
+  const citedResponses = responses.filter((r) => r.citations.length > 0);
 
-  if (perplexityResponses.length === 0) {
+  if (citedResponses.length === 0) {
     return { top_domains: [], brand_profiles: [], gap_domains: [], has_citations: false };
   }
 
@@ -59,7 +60,7 @@ export function aggregateCitations(
 
   const normalizedTarget = targetBrand ? normalizeBrand(targetBrand) : null;
 
-  for (const r of perplexityResponses) {
+  for (const r of citedResponses) {
     const entities = extractEntities(r.ai_response);
     const brands = entities.map((e) => e.name.trim());
     const domains = r.citations.map(extractDomain).filter(Boolean);
