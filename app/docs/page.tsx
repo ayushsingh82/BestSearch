@@ -88,7 +88,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 export default function DocsPage() {
   return (
-    <div className="min-h-screen bg-background pt-[60px]">
+    <div className="min-h-screen bg-background pt-[76px]">
       <div className="max-w-[1100px] mx-auto px-6 py-12 md:px-[48px] flex gap-12">
         {/* TOC */}
         <TocSidebar toc={TOC} />

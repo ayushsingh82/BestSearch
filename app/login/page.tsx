@@ -60,7 +60,7 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 pt-[60px]">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 pt-[76px]">
       <div className="w-full max-w-[400px] flex flex-col gap-8">
         <div className="text-center">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
@@ -141,7 +141,7 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-background flex items-center justify-center pt-[60px]">
+      <div className="min-h-screen bg-background flex items-center justify-center pt-[76px]">
         <span className="font-ibm-mono text-[12px] text-[var(--muted-foreground)]">Loading…</span>
       </div>
     }>

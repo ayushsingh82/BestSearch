@@ -20,7 +20,7 @@ export default function FAQ() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-      <section id="faq" className="flex flex-col w-full bg-[var(--background)] py-16 px-6 md:py-[100px] md:px-[120px]">
+      <section id="faq" className="flex flex-col w-full bg-[var(--background)] lb-frame">
       <div className="w-full max-w-[480px]">
         <SectionHeader
           label="[08] // FAQ"
@@ -47,7 +47,7 @@ export default function FAQ() {
                   {faq.question}
                 </span>
                 <div
-                  className="flex items-center justify-center w-[32px] h-[32px] shrink-0"
+                  className="flex items-center justify-center w-[32px] h-[32px] shrink-0 lb-pill"
                   style={{ backgroundColor: isOpen ? "var(--accent)" : "var(--secondary)", border: isOpen ? "none" : "1px solid var(--border)" }}
                 >
                   <span

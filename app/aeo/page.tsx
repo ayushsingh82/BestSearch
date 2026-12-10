@@ -98,7 +98,7 @@ export default function AeoPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--background)] pt-[60px]">
+    <main className="min-h-screen bg-[var(--background)] pt-[76px]">
       <div className="max-w-[900px] mx-auto px-6 py-12 md:px-[48px]">
 
       {/* Header */}

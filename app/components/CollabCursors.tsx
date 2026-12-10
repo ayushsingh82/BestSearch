@@ -21,8 +21,8 @@ const CURSORS = [
   },
   {
     name: "CHATGPT",
-    color: "#FF6B35",
-    textColor: "#FFFFFF",
+    color: "var(--accent)",
+    textColor: "var(--background)",
     animName: "cursor-sara",
     duration: "22s",
     keyframes: `@keyframes cursor-sara {
@@ -37,7 +37,7 @@ const CURSORS = [
   },
   {
     name: "CLAUDE",
-    color: "#4ADE80",
+    color: "var(--accent)",
     textColor: "var(--background)",
     animName: "cursor-jin",
     duration: "26s",
@@ -53,7 +53,7 @@ const CURSORS = [
   },
   {
     name: "GEMINI",
-    color: "#60A5FA",
+    color: "var(--accent)",
     textColor: "var(--background)",
     animName: "cursor-mila",
     duration: "30s",

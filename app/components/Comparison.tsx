@@ -33,14 +33,14 @@ function CheckIcon() {
 
 export default function Comparison() {
   return (
-    <section id="comparison" className="flex flex-col w-full bg-[var(--background)] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
+    <section id="comparison" className="flex flex-col w-full bg-[var(--background)] lb-frame gap-12 md:gap-[64px]">
       <SectionHeader
         label="[06] // WHY GEO-NATIVE"
         title={"GEO AS THE\nCORE PRODUCT."}
         subtitle="MOST GEO TOOLS ARE ONE TAB INSIDE A BROADER SEO SUITE, OR TRACK MENTIONS WITHOUT EXPLAINING WHY YOU'RE MISSING. WE DO NEITHER."
       />
 
-      <div className="flex flex-col w-full border border-[var(--border)]">
+      <div className="flex flex-col w-full lb-box">
         {rows.map((row, i) => (
           <div
             key={row.feature}
@@ -48,7 +48,7 @@ export default function Comparison() {
               i < rows.length - 1 ? "border-b border-b-[var(--border)]" : ""
             } ${i % 2 === 1 ? "bg-[var(--card)]" : ""}`}
           >
-            <div className="flex items-center justify-center w-[36px] h-[36px] shrink-0 bg-[var(--secondary)] border border-[var(--accent)]/40">
+            <div className="flex items-center justify-center w-[36px] h-[36px] shrink-0 bg-[var(--secondary)] border border-[var(--accent)]/40 lb-icon">
               <CheckIcon />
             </div>
             <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-6 flex-1 min-w-0">

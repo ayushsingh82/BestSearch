@@ -6,8 +6,7 @@ interface StepCardProps {
   title: string;
   description: string;
   bgColor?: string;
-  borderColor?: string;
-  borderWidth?: number;
+  featured?: boolean;
 }
 
 function StepCard({
@@ -15,21 +14,20 @@ function StepCard({
   title,
   description,
   bgColor = "var(--background)",
-  borderColor = "var(--border)",
-  borderWidth = 1,
+  featured = false,
 }: StepCardProps) {
   return (
     <div
-      className="group flex flex-col gap-4 p-8 md:p-[40px] border w-full md:flex-1 min-w-0 overflow-hidden min-h-[260px] bg-[var(--step-bg)] hover:bg-[var(--accent)] transition-colors duration-200"
-      style={{ "--step-bg": bgColor, borderColor, borderWidth } as CSSProperties}
+      className={`group flex flex-col gap-4 p-8 md:p-[40px] lb-card ${featured ? "lb-featured" : ""} w-full min-w-0 overflow-hidden min-h-[260px] bg-[var(--step-bg)] hover:bg-[var(--accent)] transition-colors duration-200`}
+      style={{ "--step-bg": bgColor } as CSSProperties}
     >
       <span className="font-grotesk text-[48px] font-bold text-[var(--accent)] group-hover:text-[var(--accent-foreground)] tracking-[-2px] shrink-0 transition-colors duration-200">
         {number}
       </span>
-      <h3 className="font-grotesk text-[20px] font-bold text-foreground group-hover:text-[var(--accent-foreground)] tracking-[1px] leading-[1.2] whitespace-pre-line break-words min-h-0 transition-colors duration-200">
+      <h3 className="font-grotesk text-[24px] font-bold text-foreground group-hover:text-[var(--accent-foreground)] tracking-[1px] leading-[1.2] break-words min-h-0 transition-colors duration-200">
         {title}
       </h3>
-      <p className="font-ibm-mono text-[11px] text-muted-foreground group-hover:text-[var(--accent-foreground)]/90 tracking-[1px] leading-[1.5] break-words overflow-hidden min-h-0 transition-colors duration-200">
+      <p className="text-[15px] text-muted-foreground group-hover:text-[var(--accent-foreground)]/90 leading-[1.7] break-words overflow-hidden min-h-0 transition-colors duration-200">
         {description}
       </p>
     </div>
@@ -38,14 +36,14 @@ function StepCard({
 
 export default function HowItWorks() {
   return (
-    <section className="flex flex-col w-full bg-[var(--card)] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]">
+    <section className="flex flex-col w-full bg-[var(--card)] lb-frame gap-12 md:gap-[64px]">
       <SectionHeader
         label="[02] // HOW IT WORKS"
         title={"FROM QUERY\nTO PLAYBOOK."}
-        subtitle="FOUR STEPS FROM &quot;WHERE DO I RANK?&quot; TO &quot;HERE'S EXACTLY WHAT TO FIX.&quot;"
+        subtitle="FIVE STEPS FROM &quot;WHERE DO I RANK?&quot; TO &quot;HERE'S EXACTLY WHAT TO FIX.&quot;"
       />
 
-      <div className="flex flex-col md:flex-row w-full gap-[2px] flex-wrap">
+      <div className="grid grid-cols-1 md:grid-cols-6 w-full gap-6 [&>*]:md:col-span-3 [&>*]:lg:col-span-2 [&>*:nth-child(n+4)]:lg:col-span-3 [&>*:last-child]:md:col-span-6 [&>*:last-child]:lg:col-span-3">
         <StepCard
           number="01"
           title={"Enter Any\nQuery"}
@@ -56,8 +54,7 @@ export default function HowItWorks() {
           title={"We Scan\n5 AI Engines"}
           description="Every variation runs across Perplexity, ChatGPT (chat + search), Gemini, and Claude — five engines per scan. We extract every brand mentioned in every response."
           bgColor="var(--secondary)"
-          borderColor="var(--accent)"
-          borderWidth={1}
+          featured
         />
         <StepCard
           number="03"

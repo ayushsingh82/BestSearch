@@ -68,7 +68,6 @@ interface FeatureCardProps {
   title: string;
   description: string;
   bgColor?: string;
-  borderColor?: string;
   disabled?: boolean;
 }
 
@@ -77,15 +76,14 @@ function FeatureCard({
   title,
   description,
   bgColor = "var(--card)",
-  borderColor = "var(--border)",
   disabled = false,
 }: FeatureCardProps) {
   return (
     <div
-      className={`group flex flex-col gap-5 p-8 md:p-[32px] border w-full md:h-[320px] bg-[var(--feature-bg)] transition-colors duration-200 ${
+      className={`group flex flex-col gap-5 p-8 md:p-[32px] lb-card w-full md:h-[320px] bg-[var(--feature-bg)] transition-colors duration-200 ${
         disabled ? "opacity-70" : "hover:bg-[var(--accent)]"
       }`}
-      style={{ "--feature-bg": bgColor, borderColor } as CSSProperties}
+      style={{ "--feature-bg": bgColor } as CSSProperties}
     >
       <div className="shrink-0 text-[var(--accent)] group-hover:text-[var(--accent-foreground)] transition-colors duration-200">
         {icon}
@@ -104,7 +102,7 @@ export default function Features() {
   return (
     <section
       id="features"
-      className="flex flex-col w-full bg-[var(--background)] py-16 px-6 md:py-[100px] md:px-[120px] gap-12 md:gap-[64px]"
+      className="flex flex-col w-full bg-[var(--background)] lb-frame gap-12 md:gap-[64px]"
     >
       <SectionHeader
         label="[01] // FEATURES"
@@ -112,7 +110,7 @@ export default function Features() {
         subtitle="EVERYTHING YOU NEED TO WIN THE AI SEARCH ERA — IN ONE DASHBOARD."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 w-full gap-[2px]">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 w-full gap-[20px]">
         <FeatureCard
           icon={<IconTrack />}
           title="Multi-Engine Tracking"

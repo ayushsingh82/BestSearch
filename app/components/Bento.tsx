@@ -61,18 +61,18 @@ function IconVolatility() {
 
 export default function Bento() {
   return (
-    <section className="flex flex-col w-full bg-[var(--background)] py-16 px-6 md:py-[100px] md:px-[120px] gap-10 md:gap-[48px]">
+    <section className="flex flex-col w-full bg-[var(--background)] lb-frame gap-10 md:gap-[48px]">
       <SectionHeader
         label="[05] // CAPABILITIES"
         title={"EVERY TOOL\nGEO DEMANDS."}
         titleWidth="w-full max-w-[800px]"
       />
 
-      <div className="flex flex-col w-full gap-[2px]">
+      <div className="flex flex-col w-full gap-[20px]">
         {/* Row 1 */}
-        <div className="flex flex-col md:flex-row w-full gap-[2px]">
+        <div className="flex flex-col md:flex-row w-full gap-[20px]">
           {/* Bento A */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--card)] border-2 border-[var(--accent)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:min-h-[320px] bg-[var(--card)] lb-card lb-featured w-full md:flex-1">
             <IconEngines />
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[01]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
@@ -81,13 +81,13 @@ export default function Bento() {
             <p className="font-ibm-mono text-[12px] text-muted-foreground tracking-[1px] leading-[1.6]">
               ONE SCAN HITS PERPLEXITY, CHATGPT (CHAT + SEARCH), GEMINI, AND CLAUDE. SEE HOW YOU RANK ON EACH ENGINE SIDE BY SIDE.
             </p>
-            <div className="flex items-center justify-center h-[28px] px-[12px] bg-[var(--accent)] w-fit">
+            <div className="flex items-center justify-center h-[28px] px-[12px] lb-pill bg-[var(--accent)] w-fit">
               <span className="font-ibm-mono text-[10px] font-bold text-[var(--background)] tracking-[2px]">[LIVE]</span>
             </div>
           </div>
 
           {/* Bento B */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--background)] border border-[var(--border)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:min-h-[320px] bg-[var(--background)] lb-card w-full md:flex-1">
             <IconCitation />
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[02]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
@@ -99,7 +99,7 @@ export default function Bento() {
           </div>
 
           {/* Bento C */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[320px] bg-[var(--card)] border border-[var(--border)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:min-h-[320px] bg-[var(--card)] lb-card w-full md:flex-1">
             <IconDiagnosis />
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[03]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
@@ -108,16 +108,16 @@ export default function Bento() {
             <p className="font-ibm-mono text-[12px] text-muted-foreground tracking-[1px] leading-[1.6]">
               PER-ENGINE ROOT-CAUSE DIAGNOSIS: KNOWLEDGE CUTOFF, ENTITY DISAMBIGUATION, AUTHORITY GAP. NOT JUST THAT YOU&apos;RE MISSING — WHY.
             </p>
-            <div className="flex items-center justify-center h-[28px] px-[12px] bg-[var(--card)] border border-[var(--accent)] w-fit">
+            <div className="flex items-center justify-center h-[28px] px-[12px] lb-pill bg-[var(--card)] border border-[var(--accent)] w-fit">
               <span className="font-ibm-mono text-[10px] font-bold text-[var(--accent)] tracking-[2px]">[OPEN]</span>
             </div>
           </div>
         </div>
 
         {/* Row 2 */}
-        <div className="flex flex-col md:flex-row w-full gap-[2px]">
+        <div className="flex flex-col md:flex-row w-full gap-[20px]">
           {/* Bento D */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--background)] border border-[var(--border)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:min-h-[260px] bg-[var(--background)] lb-card w-full md:flex-1">
             <IconBranch />
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[04]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
@@ -129,7 +129,7 @@ export default function Bento() {
           </div>
 
           {/* Bento E */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--card)] border-2 border-[var(--accent)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:min-h-[260px] bg-[var(--card)] lb-card lb-featured w-full md:flex-1">
             <IconScoreStack />
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[05]</span>
             <h3 className="font-grotesk text-[24px] md:text-[28px] font-bold text-foreground tracking-[-1px] leading-[1.1] whitespace-pre-line">
@@ -138,13 +138,13 @@ export default function Bento() {
             <p className="font-ibm-mono text-[12px] text-muted-foreground tracking-[1px] leading-[1.6]">
               A WEIGHTED GLOBAL LEADERBOARD PLUS A CONSENSUS SCORE THAT REWARDS ENTITIES EVERY ENGINE AGREES ON.
             </p>
-            <div className="flex items-center justify-center h-[28px] px-[12px] bg-[var(--card)] border border-[var(--accent)] w-fit">
+            <div className="flex items-center justify-center h-[28px] px-[12px] lb-pill bg-[var(--card)] border border-[var(--accent)] w-fit">
               <span className="font-ibm-mono text-[10px] font-bold text-[var(--accent)] tracking-[2px]">[LIVE]</span>
             </div>
           </div>
 
           {/* Bento F */}
-          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:h-[260px] bg-[var(--background)] border border-[var(--border)] w-full md:flex-1">
+          <div className="flex flex-col gap-5 p-8 md:p-[40px] md:min-h-[260px] bg-[var(--background)] lb-card w-full md:flex-1">
 
             <IconVolatility />
             <span className="font-ibm-mono text-[11px] font-bold text-[var(--accent)] tracking-[2px]">[06]</span>

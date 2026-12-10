@@ -2,37 +2,34 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { User, Session, AuthChangeEvent } from "@supabase/supabase-js";
 
 const links: { label: string; section: string }[] = [];
 
-const routeLinks: { label: string; href: string }[] = [];
+type NavLink = { label: string; href: string };
 
-function SunIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="5" />
-      <line x1="12" y1="1" x2="12" y2="3" />
-      <line x1="12" y1="21" x2="12" y2="23" />
-      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-      <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-      <line x1="1" y1="12" x2="3" y2="12" />
-      <line x1="21" y1="12" x2="23" y2="12" />
-      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-      <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-    </svg>
-  );
-}
+const menus: { label: string; items: NavLink[] }[] = [
+  {
+    label: "Product",
+    items: [
+      { label: "Features", href: "/#features" },
+      { label: "Why GEO-native", href: "/#comparison" },
+      { label: "Product tour", href: "/#showcase" },
+    ],
+  },
+  {
+    label: "Resources",
+    items: [
+      { label: "Blog", href: "/blog" },
+      { label: "FAQ", href: "/#faq" },
+      // { label: "Docs", href: "/docs" },
+    ],
+  },
+];
 
-function MoonIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </svg>
-  );
-}
+const routeLinks: NavLink[] = [{ label: "Pricing", href: "/#pricing" }];
 
 function scrollTo(id: string) {
   const el = document.getElementById(id);
@@ -44,23 +41,8 @@ export default function Navbar() {
   const [active, setActive]               = useState("");
   const [menuOpen, setMenuOpen]           = useState(false);
   const [user, setUser]                   = useState<User | null>(null);
-  const [isDark, setIsDark]               = useState(true);
   const router = useRouter();
-
-  /* ── theme ── */
-  useEffect(() => {
-    const stored = typeof window !== "undefined" ? localStorage.getItem("theme") : null;
-    const dark = stored !== "light";
-    setIsDark(dark);
-    document.documentElement.classList.toggle("light", !dark);
-  }, []);
-
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.classList.toggle("light", !next);
-    localStorage.setItem("theme", next ? "dark" : "light");
-  };
+  const pathname = usePathname();
 
   /* ── auth ── */
   useEffect(() => {
@@ -110,15 +92,13 @@ export default function Navbar() {
     return () => obs.forEach((o) => o.disconnect());
   }, []);
 
+  // The dashboard has its own sidebar instead
+  if (pathname.startsWith("/dashboard")) return null;
+
   return (
-    <header
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
-      style={{
-        background: "var(--background)",
-        borderBottom: "1px solid var(--border)",
-      }}
-    >
-      <div className="flex items-center justify-between h-[60px] px-6 md:px-[48px] max-w-[1400px] mx-auto">
+    <header className="fixed top-0 left-0 right-0 z-50 px-3 pt-3">
+      <div className="lb-nav max-w-[1140px] mx-auto">
+      <div className="flex items-center justify-between h-[52px] pl-[18px] pr-[8px]">
 
         {/* ── Logo ── */}
         <Link href="/" className="flex items-center gap-[10px] shrink-0 group">
@@ -133,18 +113,33 @@ export default function Navbar() {
             <circle cx="22.5" cy="22.5" r="2.6" fill="none" stroke="white" strokeWidth="1.5" />
             <line x1="24.3" y1="24.3" x2="26" y2="26" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
-          <span className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[2.5px]">
+          <span className="font-grotesk text-[16px] font-bold text-[var(--foreground)] ">
             BestSearch
           </span>
         </Link>
 
         {/* ── Desktop nav ── */}
         <nav className="hidden md:flex items-center gap-[36px]">
+          {menus.map((menu) => (
+            <div key={menu.label} className="relative group">
+              <button type="button" className="flex items-center gap-1 py-3 text-[14px] text-[var(--foreground)] group-hover:text-[var(--accent)]">
+                {menu.label}
+                <span aria-hidden="true" className="text-[10px]">▾</span>
+              </button>
+              <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 absolute left-1/2 -translate-x-1/2 top-full min-w-[200px] p-2 flex flex-col bg-[var(--card)] border border-[var(--border)] shadow-sm">
+                {menu.items.map((item) => (
+                  <Link key={item.label} href={item.href} className="px-3 py-2 text-[14px] text-[var(--foreground)] hover:bg-[var(--secondary)]">
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
           {routeLinks.map(({ label, href }) => (
             <Link
               key={label}
               href={href}
-              className="font-ibm-mono text-[12px] tracking-[1.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
+              className="text-[14px] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors"
             >
               {label}
             </Link>
@@ -153,45 +148,40 @@ export default function Navbar() {
 
         {/* ── Desktop CTA ── */}
         <div className="hidden md:flex items-center gap-[14px]">
-          {/* Theme toggle */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="flex items-center justify-center w-[34px] h-[34px] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--foreground)] transition-colors"
-          >
-            {isDark ? <SunIcon /> : <MoonIcon />}
-          </button>
-
           {user ? (
             <>
               <Link
                 href="/dashboard"
-                className="font-ibm-mono text-[12px] text-[var(--foreground)]/80 tracking-[1.5px] hover:text-[var(--foreground)] transition-colors"
+                className="text-[14px] text-[var(--foreground)] hover:text-[var(--accent)] transition-colors"
               >
                 DASHBOARD
               </Link>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:opacity-90 transition-opacity"
+                className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] px-[18px] py-[8px] hover:opacity-90 transition-opacity"
               >
                 Log out
               </button>
             </>
           ) : (
+            <>
+            <Link href="/login" className="text-[14px] text-[var(--foreground)] hover:text-[var(--accent)]">
+              Log in
+            </Link>
             <Link
               href="/dashboard"
-              className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[9px] hover:bg-[var(--foreground)] transition-colors"
+              className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] px-[18px] py-[8px] hover:bg-[var(--foreground)] transition-colors"
             >
               Get Started
             </Link>
+            </>
           )}
         </div>
 
         {/* ── Mobile burger ── */}
         <button
-          className="md:hidden flex flex-col gap-[5px] p-2 -mr-2"
+          className="md:hidden flex flex-col gap-[5px] p-2"
           onClick={() => setMenuOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -214,14 +204,11 @@ export default function Navbar() {
       <div
         className="md:hidden overflow-hidden transition-all duration-300"
         style={{
-          maxHeight:    menuOpen ? "400px" : "0px",
-          background:   "var(--background)",
-          backdropFilter: "blur(14px)",
-          borderBottom: menuOpen ? "1px solid var(--border)" : "none",
+          maxHeight:    menuOpen ? "520px" : "0px",
         }}
       >
         <nav className="flex flex-col px-6 py-5 gap-0">
-          {routeLinks.map(({ label, href }) => (
+          {[...menus.flatMap((m) => m.items), ...routeLinks].map(({ label, href }) => (
             <Link
               key={label}
               href={href}
@@ -233,23 +220,13 @@ export default function Navbar() {
             </Link>
           ))}
           <div className="flex flex-col gap-[10px] pt-5">
-            {/* Mobile theme toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="flex items-center gap-3 font-ibm-mono text-[13px] tracking-[1.5px] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
-            >
-              {isDark ? <SunIcon /> : <MoonIcon />}
-              {isDark ? "Light mode" : "Dark mode"}
-            </button>
-
             {user ? (
               <>
                 <Link href="/dashboard" className="font-ibm-mono text-[14px] text-[var(--foreground)]/80 tracking-[1.5px]" onClick={() => setMenuOpen(false)}>DASHBOARD</Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:opacity-90 transition-colors"
+                  className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] px-[18px] py-[11px] text-center hover:opacity-90 transition-colors"
                 >
                   Log out
                 </button>
@@ -257,7 +234,7 @@ export default function Navbar() {
             ) : (
               <Link
                 href="/dashboard"
-                className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] tracking-[1.5px] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
+                className="font-grotesk text-[13px] font-bold text-[var(--background)] bg-[var(--accent)] px-[18px] py-[11px] text-center hover:bg-[var(--foreground)] transition-colors"
                 onClick={() => setMenuOpen(false)}
               >
                 Get Started
@@ -265,6 +242,7 @@ export default function Navbar() {
             )}
           </div>
         </nav>
+      </div>
       </div>
     </header>
   );
