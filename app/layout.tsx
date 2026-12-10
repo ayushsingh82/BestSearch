@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import { Inter, Rethink_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const sans = Inter({
+  variable: "--font-sans-ui",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
-  variable: "--font-ibm-plex-mono",
+const display = Rethink_Sans({
+  variable: "--font-display-ui",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -28,13 +26,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full" suppressHydrationWarning>
-      <head>
-        {/* Runs before paint — sets dark/light class with no flash */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(){var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.add('light');}})();` }} />
-      </head>
+    <html lang="en" className={`h-full ${sans.variable} ${display.variable}`} suppressHydrationWarning>
       <body
-        className={`${spaceGrotesk.variable} ${ibmPlexMono.variable} h-full bg-background overflow-x-hidden`}
+        className={`font-grotesk h-full bg-background overflow-x-hidden`}
         suppressHydrationWarning
       >
         <Navbar />

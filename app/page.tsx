@@ -11,15 +11,19 @@ import Pricing from "./components/Pricing";
 
 export default function Home() {
   return (
-    <main className="flex w-full flex-col bg-background pt-[60px]">
+    <main className="flex w-full flex-col bg-background pt-[76px]">
       <Hero />
       <PixelDivider />
       <Features />
-      <HowItWorks />
+      <div className="section-dark">
+        <HowItWorks />
+      </div>
       <Stats />
       <Bento />
       <Comparison />
-      <Showcase />
+      <div className="section-dark">
+        <Showcase />
+      </div>
       <FAQ />
       <Pricing />
     </main>

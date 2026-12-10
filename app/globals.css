@@ -2,40 +2,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ── Dark mode (default) ── */
+/* ── Light theme (the only one) ── */
 :root {
-  --background: oklch(0.08 0 0);
-  --foreground: oklch(0.95 0 0);
-  --card: oklch(0.12 0 0);
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.1 0 0);
-  --popover-foreground: oklch(0.95 0 0);
-  --primary: oklch(0.95 0 0);
-  --primary-foreground: oklch(0.08 0 0);
-  --secondary: oklch(0.18 0 0);
-  --secondary-foreground: oklch(0.85 0 0);
-  --muted: oklch(0.25 0 0);
-  --muted-foreground: oklch(0.55 0 0);
-  --accent: oklch(0.7 0.2 45);
-  --accent-foreground: oklch(0.08 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.25 0 0);
-  --input: oklch(0.2 0 0);
-  --ring: oklch(0.7 0.2 45);
   --radius: 0rem;
-  --sidebar: oklch(0.1 0 0);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.7 0.2 45);
-  --sidebar-primary-foreground: oklch(0.08 0 0);
-  --sidebar-accent: oklch(0.15 0 0);
-  --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border: oklch(0.25 0 0);
-  --sidebar-ring: oklch(0.7 0.2 45);
-}
-
-/* ── Light mode override — applied when html has class="light" ── */
-html.light {
   --background: oklch(1 0 0);
   --foreground: oklch(0.1 0 0);
   --card: oklch(1 0 0);
@@ -66,27 +35,40 @@ html.light {
   color-scheme: light;
 }
 
+.section-dark {
+  --background: oklch(0.08 0 0);
+  --foreground: oklch(0.95 0 0);
+  --card: oklch(0.12 0 0);
+  --card-foreground: oklch(0.95 0 0);
+  --popover: oklch(0.1 0 0);
+  --popover-foreground: oklch(0.95 0 0);
+  --primary: oklch(0.95 0 0);
+  --primary-foreground: oklch(0.08 0 0);
+  --secondary: oklch(0.18 0 0);
+  --secondary-foreground: oklch(0.85 0 0);
+  --muted: oklch(0.25 0 0);
+  --muted-foreground: oklch(0.55 0 0);
+  --accent: oklch(0.7 0.2 45);
+  --accent-foreground: oklch(0.08 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.577 0.245 27.325);
+  --border: oklch(0.25 0 0);
+  --input: oklch(0.2 0 0);
+  --ring: oklch(0.7 0.2 45);
+  --sidebar: oklch(0.1 0 0);
+  --sidebar-foreground: oklch(0.95 0 0);
+  --sidebar-primary: oklch(0.7 0.2 45);
+  --sidebar-primary-foreground: oklch(0.08 0 0);
+  --sidebar-accent: oklch(0.15 0 0);
+  --sidebar-accent-foreground: oklch(0.95 0 0);
+  --sidebar-border: oklch(0.25 0 0);
+  --sidebar-ring: oklch(0.7 0.2 45);
+  color-scheme: dark;
+  background-color: var(--background);
+  color: var(--foreground);
+}
 /* ── Dashboard mockup tokens (Hero + Showcase panel screenshots) ── */
 .dashboard-mock {
-  --mock-bg: #0a0a0a;
-  --mock-chrome-bg: #101010;
-  --mock-chrome-border: #1e1e1e;
-  --mock-border: #1a1a1a;
-  --mock-border-soft: #161616;
-  --mock-panel-bg: #141414;
-  --mock-track-bg: #181818;
-  --mock-avatar-bg: #151515;
-  --mock-text: #ededed;
-  --mock-text-secondary: #cccccc;
-  --mock-text-muted: #888888;
-  --mock-text-dim: #666666;
-  --mock-text-faint: #555555;
-  --mock-text-faintest: #3a3a3a;
-  --mock-text-whisper: #444444;
-  --mock-text-ghost: #333333;
-}
-
-html.light .dashboard-mock {
   --mock-bg: #fafafa;
   --mock-chrome-bg: #f2f2f2;
   --mock-chrome-border: #e3e3e3;
@@ -105,9 +87,10 @@ html.light .dashboard-mock {
   --mock-text-ghost: #c7c7c7;
 }
 
+
 @theme inline {
-  --font-sans: var(--font-space-grotesk), "Space Grotesk", sans-serif;
-  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  --font-sans: var(--font-sans-ui), "Inter", sans-serif;
+  --font-mono: var(--font-sans-ui), "Inter", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -188,11 +171,11 @@ html.light .dashboard-mock {
 }
 
 @utility font-grotesk {
-  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  font-family: var(--font-sans-ui), "Inter", sans-serif;
 }
 
 @utility font-ibm-mono {
-  font-family: var(--font-ibm-plex-mono), "IBM Plex Mono", monospace;
+  font-family: var(--font-sans-ui), "Inter", sans-serif;
 }
 
 /* Theme-aware text utilities */
@@ -222,8 +205,8 @@ html.light .dashboard-mock {
 
 /* Grid background pattern */
 .grid-bg {
-  background-image: linear-gradient(to right, oklch(0.2 0 0) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(0.2 0 0) 1px, transparent 1px);
+  background-image: linear-gradient(to right, oklch(0.92 0 0) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(0.92 0 0) 1px, transparent 1px);
   background-size: 60px 60px;
 }
 
@@ -231,4 +214,65 @@ html.light .dashboard-mock {
 ::selection {
   background: oklch(0.7 0.2 45);
   color: oklch(0.08 0 0);
+}
+
+/* ── Launchboard-style frame, cards and borders (home page below the hero) ── */
+.lb-frame {
+  width: 100%;
+  max-width: 1140px;
+  margin-inline: auto;
+  padding: 72px 36px;
+  border-inline: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 80px;
+}
+.lb-card { border: 1px solid var(--border); border-radius: 0; }
+.lb-card.lb-featured { border-color: var(--accent); }
+.lb-box { border: 1px solid var(--border); border-radius: 0; overflow: hidden; }
+.lb-pill, .lb-icon { border-radius: 0; }
+.lb-shot { border: 1px solid var(--border); border-radius: 0; overflow: hidden; }
+@media (max-width: 760px) {
+  .lb-frame { padding: 52px 18px; border-inline: 0; }
+}
+
+/* ── Dashboard: rounded cards, readable type, roomy canvas ── */
+.dash [class*="tracking-"] { letter-spacing: 0; }
+.dash h1 { letter-spacing: -0.03em; }
+.dash .text-\[9px\] { font-size: 11px; }
+.dash .text-\[10px\] { font-size: 12px; }
+.dash .text-\[11px\] { font-size: 13px; }
+.dash .text-\[12px\] { font-size: 14px; }
+.dash div.border, .dash a.border { border-radius: 12px; }
+.dash .grid.border, .dash div.border.overflow-hidden { overflow-x: auto; }
+.dash span.border { border-radius: 99px; }
+.dash input:not([type="checkbox"]), .dash select, .dash textarea, .dash button { border-radius: 8px; }
+.dash input[type="checkbox"] { accent-color: var(--accent); }
+.dash aside a, .dash aside .bg-\[var\(--accent\)\] { border-radius: 8px; }
+.dash aside nav a { border-left-width: 0; }
+.dash tbody tr:hover { background: var(--secondary); }
+.dash td, .dash .tabular { font-variant-numeric: tabular-nums; }
+
+/* ── Floating pill navbar ── */
+.lb-nav { background: var(--card); border: 1px solid var(--border); }
+
+/* ── Dotted sides on the hero ── */
+.lb-dots {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24%;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image: radial-gradient(var(--accent) 2px, transparent 2.5px);
+  background-size: 14px 14px;
+}
+.lb-dots-left { left: 0; mask-image: linear-gradient(105deg, #000, transparent 60%); }
+.lb-dots-right { right: 0; mask-image: linear-gradient(255deg, #000, transparent 60%); }
+
+/* ── Hero headline ── */
+.lb-display {
+  font-family: var(--font-display-ui), "Rethink Sans", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
 }
