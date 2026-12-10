@@ -132,8 +132,8 @@ export default function RedditMarketingPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-60px)]">
-      <div className="max-w-[900px] mx-auto px-6 py-12 md:px-[48px]">
+    <div className="min-h-screen">
+      <div className="max-w-[1200px] mx-auto px-5 py-8 md:px-8">
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="font-grotesk text-[28px] md:text-[36px] font-bold text-[var(--foreground)] tracking-tight">

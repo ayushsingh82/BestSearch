@@ -101,8 +101,8 @@ export default function WebAnalyticsPage() {
   }, []);
 
   return (
-    <div className="min-h-[calc(100vh-60px)]">
-      <div className="max-w-[1000px] mx-auto px-6 py-12 md:px-[48px]">
+    <div className="min-h-screen">
+      <div className="max-w-[1200px] mx-auto px-5 py-8 md:px-8">
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="font-grotesk text-[28px] md:text-[36px] font-bold text-[var(--foreground)] tracking-tight">
@@ -133,7 +133,7 @@ export default function WebAnalyticsPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-[2px] bg-[var(--border)] border border-[var(--border)]">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatCard label="Live Visitors" value={data.has_data ? data.live_visitors : DEMO.live_visitors} />
                 <StatCard label="Visitors" value={(data.has_data ? data.visitors : DEMO.visitors).toLocaleString()} />
                 <StatCard label="Pageviews" value={(data.has_data ? data.pageviews : DEMO.pageviews).toLocaleString()} />

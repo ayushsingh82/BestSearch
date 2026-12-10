@@ -86,8 +86,8 @@ export default function DashboardHomePage() {
   const pendingActions = actions.filter((a) => !a.marked_done);
 
   return (
-    <div className="min-h-[calc(100vh-60px)]">
-      <div className="max-w-[1000px] mx-auto px-6 py-12 md:px-[48px]">
+    <div className="min-h-screen">
+      <div className="max-w-[1200px] mx-auto px-5 py-8 md:px-8">
         <div className="flex flex-col gap-8">
           <div>
             <h1 className="font-grotesk text-[28px] md:text-[36px] font-bold text-[var(--foreground)] tracking-tight">
@@ -98,7 +98,7 @@ export default function DashboardHomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-[2px] bg-[var(--border)] border border-[var(--border)]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
               label="Visibility Score"
               value={loading ? "—" : visibilityScore != null ? `${visibilityScore}` : "—"}
@@ -125,7 +125,7 @@ export default function DashboardHomePage() {
             <h2 className="font-grotesk text-[16px] font-bold text-[var(--foreground)] tracking-[1px] mb-4">
               Jump in
             </h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-[2px] bg-[var(--border)] border border-[var(--border)]">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <ShortcutCard
                 href="/dashboard/overview"
                 title="Run a scan →"

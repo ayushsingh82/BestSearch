@@ -63,8 +63,8 @@ export default function ActionsPage() {
   const pendingCount = actions.filter((a) => !a.marked_done).length;
 
   return (
-    <div className="min-h-[calc(100vh-60px)]">
-      <div className="max-w-[900px] mx-auto px-6 py-12 md:px-[48px]">
+    <div className="min-h-screen">
+      <div className="max-w-[1200px] mx-auto px-5 py-8 md:px-8">
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="font-grotesk text-[28px] md:text-[36px] font-bold text-[var(--foreground)] tracking-tight">
@@ -125,7 +125,7 @@ export default function ActionsPage() {
                 <div
                   key={a.id}
                   className={`p-4 border flex items-start justify-between gap-4 transition-colors ${
-                    a.marked_done ? "border-green-900/40 bg-green-950/10" : "border-[var(--border)] bg-[var(--card)]"
+                    a.marked_done ? "border-[var(--accent)] bg-[var(--secondary)]" : "border-[var(--border)] bg-[var(--card)]"
                   }`}
                 >
                   <div className="flex-1 min-w-0">
@@ -150,8 +150,8 @@ export default function ActionsPage() {
                       onClick={() => toggle(a)}
                       className={`font-ibm-mono text-[10px] tracking-[1px] px-2 py-1 border transition-colors ${
                         a.marked_done
-                          ? "border-green-700 text-green-400 hover:border-red-700 hover:text-red-400"
-                          : "border-[var(--border)] text-[var(--muted-foreground)] hover:border-green-700 hover:text-green-400"
+                          ? "border-[var(--accent)] text-[var(--accent)] hover:border-red-700 hover:text-red-400"
+                          : "border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                       }`}
                     >
                       {a.marked_done ? "✓ Done" : "Mark done"}

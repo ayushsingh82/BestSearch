@@ -338,8 +338,8 @@ export default function DashboardPage() {
   })();
 
   return (
-    <div className="min-h-[calc(100vh-60px)]">
-      <div className="max-w-[900px] mx-auto px-6 py-12 md:px-[48px]">
+    <div className="min-h-screen">
+      <div className="max-w-[1200px] mx-auto px-5 py-8 md:px-8">
         <div className="flex flex-col gap-8">
           <div>
             <h1 className="font-grotesk text-[28px] md:text-[36px] font-bold text-[var(--foreground)] tracking-tight">
@@ -1041,7 +1041,7 @@ function RecommendationList({
             <div
               key={i}
               className={`p-3 border flex flex-col gap-1 transition-colors ${
-                isDone ? "border-green-900/40 bg-green-950/10" : "border-[var(--border)] bg-[var(--secondary)]"
+                isDone ? "border-[var(--accent)] bg-[var(--secondary)]" : "border-[var(--border)] bg-[var(--secondary)]"
               }`}
             >
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -1067,8 +1067,8 @@ function RecommendationList({
                     onClick={() => toggle(rec, key)}
                     className={`font-ibm-mono text-[10px] tracking-[1px] px-2 py-1 border transition-colors ${
                       isDone
-                        ? "border-green-700 text-green-400 hover:border-red-700 hover:text-red-400"
-                        : "border-[var(--border)] text-[var(--muted-foreground)] hover:border-green-700 hover:text-green-400"
+                        ? "border-[var(--accent)] text-[var(--accent)] hover:border-red-700 hover:text-red-400"
+                        : "border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                     }`}
                   >
                     {isDone ? "✓ Done" : "Mark done"}
@@ -1220,7 +1220,7 @@ function CitationIntelligencePanel({
           Citation Intelligence
         </h3>
         <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-2">
-          No citations found. Run the scan with Perplexity selected — it returns source URLs that AI pulls from when generating answers.
+          No citations found. Run the scan with Perplexity or ChatGPT Search selected — those are the two engines that return source URLs the AI pulls from when generating answers.
         </p>
       </div>
     );
@@ -1235,7 +1235,7 @@ function CitationIntelligencePanel({
           Citation Intelligence
         </h3>
         <p className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] mt-1">
-          Sources Perplexity cites when answering in this category. These domains shape AI recommendations.
+          Sources Perplexity and ChatGPT Search cite when answering in this category. These domains shape AI recommendations.
         </p>
       </div>
 
@@ -1282,17 +1282,17 @@ function CitationIntelligencePanel({
             {data.gap_domains.map((g) => (
               <div
                 key={g.domain}
-                className="flex items-start gap-3 p-3 border border-orange-900/40 bg-orange-950/10"
+                className="flex items-start gap-3 p-3 border border-[var(--accent)] bg-[var(--secondary)]"
               >
                 <div className="flex-1 min-w-0">
-                  <div className="font-grotesk text-[13px] text-orange-300 truncate">
+                  <div className="font-grotesk text-[13px] text-[var(--accent)] truncate">
                     {g.domain}
                   </div>
                   <div className="font-ibm-mono text-[10px] text-[var(--muted-foreground)] mt-1 truncate">
                     Cites: {g.competitors.join(", ")}
                   </div>
                 </div>
-                <span className="font-ibm-mono text-[11px] text-orange-400 shrink-0">
+                <span className="font-ibm-mono text-[11px] text-[var(--accent)] shrink-0">
                   {g.competitor_count} competitor{g.competitor_count !== 1 ? "s" : ""}
                 </span>
               </div>
@@ -1302,8 +1302,8 @@ function CitationIntelligencePanel({
       )}
 
       {targetTrim && data.gap_domains.length === 0 && data.has_citations && (
-        <div className="mt-8 p-3 border border-green-900/40 bg-green-950/10">
-          <p className="font-ibm-mono text-[11px] text-green-400">
+        <div className="mt-8 p-3 border border-[var(--accent)] bg-[var(--secondary)]">
+          <p className="font-ibm-mono text-[11px] text-[var(--accent)]">
             No citation gaps detected — &ldquo;{targetTrim}&rdquo; appears in responses from the same domains as competitors.
           </p>
         </div>
@@ -1354,9 +1354,9 @@ const ENGINE_LABEL_MAP: Record<string, string> = {
 };
 
 const EFFORT_COLOR: Record<string, string> = {
-  "1–3 days": "text-green-400",
-  "2–4 weeks": "text-yellow-400",
-  "1–3 months": "text-orange-400",
+  "1–3 days": "text-[var(--accent)]",
+  "2–4 weeks": "text-[var(--accent)]",
+  "1–3 months": "text-[var(--accent)]",
 };
 
 function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
@@ -1384,7 +1384,7 @@ function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
             </span>
           ))}
           {diagnosis.engines_present.map((e) => (
-            <span key={e} className="font-ibm-mono text-[10px] px-2 py-1 border border-green-900/50 text-green-400">
+            <span key={e} className="font-ibm-mono text-[10px] px-2 py-1 border border-[var(--accent)] text-[var(--accent)]">
               Present: {ENGINE_LABEL_MAP[e] ?? e}
             </span>
           ))}
@@ -1467,7 +1467,7 @@ function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
                         className={`font-ibm-mono text-[10px] tracking-[1px] px-1.5 py-0.5 border ${
                           rc.impact === "high"
                             ? "border-red-900/50 text-red-400"
-                            : "border-yellow-900/50 text-yellow-400"
+                            : "border-[var(--accent)] text-[var(--accent)]"
                         }`}
                       >
                         {rc.impact} impact
@@ -1485,10 +1485,10 @@ function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
                       </p>
                       <span className={`font-ibm-mono text-[10px] mt-1 block ${
                         rc.effort === "quick"
-                          ? "text-green-400"
+                          ? "text-[var(--accent)]"
                           : rc.effort === "weeks"
-                          ? "text-yellow-400"
-                          : "text-orange-400"
+                          ? "text-[var(--accent)]"
+                          : "text-[var(--accent)]"
                       }`}>
                         Effort: {rc.effort === "quick" ? "1–3 days" : rc.effort === "weeks" ? "2–4 weeks" : "1–3 months"}
                       </span>
@@ -1527,7 +1527,7 @@ function WhyMissingPanel({ diagnosis }: { diagnosis: MissingDiagnosis }) {
                     <span className={`font-ibm-mono text-[10px] ${EFFORT_COLOR[a.effort] ?? "text-[var(--muted-foreground)]"}`}>
                       {a.effort}
                     </span>
-                    <span className={`font-ibm-mono text-[10px] ${a.impact === "high" ? "text-red-400" : "text-yellow-400"}`}>
+                    <span className={`font-ibm-mono text-[10px] ${a.impact === "high" ? "text-red-400" : "text-[var(--accent)]"}`}>
                       {a.impact} impact
                     </span>
                   </div>

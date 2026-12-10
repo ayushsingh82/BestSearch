@@ -42,9 +42,9 @@ const DEMO = {
 };
 
 const CATEGORY_COLOR: Record<string, string> = {
-  training: "text-orange-400",
+  training: "text-[var(--accent)]",
   search_indexing: "text-blue-400",
-  user_action: "text-green-400",
+  user_action: "text-[var(--accent)]",
   crawler: "text-[var(--muted-foreground)]",
 };
 
@@ -66,8 +66,8 @@ export default function LlmAnalyticsPage() {
   const maxPage = pages[0]?.views ?? 1;
 
   return (
-    <div className="min-h-[calc(100vh-60px)]">
-      <div className="max-w-[1000px] mx-auto px-6 py-12 md:px-[48px]">
+    <div className="min-h-screen">
+      <div className="max-w-[1200px] mx-auto px-5 py-8 md:px-8">
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="font-grotesk text-[28px] md:text-[36px] font-bold text-[var(--foreground)] tracking-tight">
@@ -99,7 +99,7 @@ export default function LlmAnalyticsPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-[2px] bg-[var(--border)] border border-[var(--border)]">
+              <div className="grid grid-cols-2 gap-4">
                 <StatCard label="Live Bots" value={data.has_data ? data.live_bots : DEMO.live_bots} />
                 <StatCard label="Bot Pageviews" value={(data.has_data ? data.bot_pageviews : DEMO.bot_pageviews).toLocaleString()} />
               </div>

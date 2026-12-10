@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
-type Site = { id: string; name: string; website_id: string; domain: string | null };
+import { createClient } from "@/lib/supabase/client";
 
 type NavChild = { label: string; disabled?: boolean };
 
@@ -61,32 +60,43 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+function LogoMark() {
+  return (
+            <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
+              <rect width="34" height="34" rx="9" fill="var(--accent)" />
+              <path d="M6 17L28 8L19 28L16 21L6 17Z" fill="white" />
+              <circle cx="22.5" cy="22.5" r="4" fill="var(--accent)" />
+              <circle cx="22.5" cy="22.5" r="2.6" fill="none" stroke="white" strokeWidth="1.5" />
+              <line x1="24.3" y1="24.3" x2="26" y2="26" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+  );
+}
+
 export default function Sidebar() {
   const pathname = usePathname();
-  const [site, setSite] = useState<Site | null>(null);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
+  const [signedIn, setSignedIn] = useState(false);
+
   useEffect(() => {
-    fetch("/api/sites")
-      .then((r) => r.json())
-      .then((d) => setSite(d.site ?? null))
-      .catch(() => setSite(null));
+    createClient().auth.getUser().then(({ data }: { data: { user: unknown } }) => setSignedIn(!!data.user));
   }, []);
 
-  const initial = (site?.name ?? "P").trim().charAt(0).toUpperCase() || "P";
+  const logout = async () => {
+    await createClient().auth.signOut();
+    window.location.href = "/";
+  };
+
+  const brand = (
+    <Link href="/" className="flex items-center gap-[10px]">
+      <LogoMark />
+      <span className="text-[17px] font-bold text-[var(--foreground)]">BestSearch</span>
+    </Link>
+  );
 
   const nav = (
     <>
-      <div className="flex items-center gap-3 px-4 py-4 border-b border-[var(--border)]">
-        <div className="flex items-center justify-center w-[32px] h-[32px] shrink-0 bg-[var(--accent)] text-[var(--accent-foreground)] font-grotesk text-[13px] font-bold">
-          {initial}
-        </div>
-        <span className="font-grotesk text-[14px] font-bold text-[var(--foreground)] truncate">
-          {site?.name ?? "My Website"}
-        </span>
-      </div>
-
       <div className="px-3 pt-4">
         <Link
           href="/dashboard/overview"
@@ -185,6 +195,14 @@ export default function Sidebar() {
         })}
       </nav>
 
+      <div className="px-3 pb-4 mt-auto flex flex-col gap-1">
+        {signedIn && (
+          <button type="button" onClick={logout} className="w-full text-left px-3 py-[9px] text-[14px] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            Log out
+          </button>
+        )}
+      </div>
+      {/* Docs link hidden for now
       <div className="px-3 pb-5 mt-auto">
         <Link
           href="/docs"
@@ -195,6 +213,7 @@ export default function Sidebar() {
           Docs
         </Link>
       </div>
+      */}
     </>
   );
 
@@ -202,14 +221,7 @@ export default function Sidebar() {
     <>
       {/* Mobile top bar */}
       <div className="md:hidden flex items-center justify-between h-[52px] px-4 border-b border-[var(--border)] bg-[var(--background)]">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center w-[26px] h-[26px] bg-[var(--accent)] text-[var(--accent-foreground)] font-grotesk text-[11px] font-bold">
-            {initial}
-          </div>
-          <span className="font-grotesk text-[13px] font-bold text-[var(--foreground)]">
-            {site?.name ?? "My Website"}
-          </span>
-        </div>
+        {brand}
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
@@ -225,9 +237,50 @@ export default function Sidebar() {
         </div>
       )}
 
-      {/* Desktop sidebar */}
-      <aside className="hidden md:flex flex-col w-[220px] shrink-0 border-r border-[var(--border)] bg-[var(--background)] sticky top-[60px] h-[calc(100vh-60px)] overflow-y-auto">
-        {nav}
+      {/* Desktop sidebar: icons only, names show on hover */}
+      <aside className="hidden md:flex flex-col items-center gap-1 w-[64px] shrink-0 py-4 border-r border-[var(--border)] bg-[var(--card)] sticky top-0 h-screen">
+        <Link href="/" title="BestSearch" aria-label="BestSearch" className="mb-3">
+          <LogoMark />
+        </Link>
+        <Link
+          href="/dashboard/overview"
+          title="Track New Prompt"
+          aria-label="Track New Prompt"
+          className="flex items-center justify-center w-10 h-10 mb-2 rounded-[10px] bg-[var(--accent)] text-white hover:opacity-90"
+        >
+          <Icon d="M12 5v14M5 12h14" />
+        </Link>
+        <nav className="flex flex-col items-center gap-1">
+          {NAV_ITEMS.filter((item) => !item.disabled).map((item) => {
+            const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={item.label}
+                aria-label={item.label}
+                className={`flex items-center justify-center w-10 h-10 rounded-[10px] ${
+                  active
+                    ? "bg-[var(--secondary)] text-[var(--accent)]"
+                    : "text-[var(--muted-foreground)] hover:bg-[var(--secondary)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                <Icon d={item.d} />
+              </Link>
+            );
+          })}
+        </nav>
+        {signedIn && (
+          <button
+            type="button"
+            onClick={logout}
+            title="Log out"
+            aria-label="Log out"
+            className="mt-auto flex items-center justify-center w-10 h-10 rounded-[10px] text-[var(--muted-foreground)] hover:bg-[var(--secondary)]"
+          >
+            <Icon d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+          </button>
+        )}
       </aside>
     </>
   );

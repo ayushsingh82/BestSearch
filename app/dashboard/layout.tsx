@@ -9,7 +9,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col md:flex-row w-full min-h-screen bg-background pt-[60px]">
+    <div className="dash flex flex-col md:flex-row w-full min-h-screen bg-background">
       <Sidebar />
       <div className="flex-1 min-w-0">{children}</div>
     </div>
