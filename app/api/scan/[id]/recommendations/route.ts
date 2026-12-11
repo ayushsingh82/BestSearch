@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { extractEntities } from "@/lib/entityExtractor";
 import { calculateGlobalScore } from "@/lib/globalScoring";
 import { calculateConsensusLeaderboard } from "@/lib/consensusEngine";
@@ -17,17 +18,9 @@ export async function GET(
   const { searchParams } = new URL(req.url);
   const target = searchParams.get("target")?.trim() || "";
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) {
-    return Response.json(
-      { error: { code: "SUPABASE_NOT_CONFIGURED", message: "Supabase not configured" } },
-      { status: 503 }
-    );
-  }
-
-  const { createClient } = await import("@/lib/supabase/server");
-  const supabase = await createClient();
+  const auth = await requireUser();
+  if (auth instanceof Response) return auth;
+  const { supabase } = auth;
 
   const { data: scan, error: scanErr } = await supabase
     .from("scans")

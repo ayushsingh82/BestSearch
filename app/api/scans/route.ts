@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { requireUser } from "@/lib/auth";
 
 export type ScanListItem = {
   id: string;
@@ -11,22 +12,14 @@ export type ScanListItem = {
 
 /**
  * GET /api/scans?query=xxx&limit=7
- * Returns current user's scans (or anonymous empty). Optional query filter. For trend: limit=7.
+ * Returns the signed-in user's scans. Optional query filter. For trend: limit=7.
  */
 export async function GET(req: NextRequest) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) {
-    return Response.json({ scans: [] });
-  }
+  const auth = await requireUser();
+  if (auth instanceof Response) return auth;
+  const { supabase, user } = auth;
 
   try {
-    const { createClient } = await import("@/lib/supabase/server");
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
     const { searchParams } = new URL(req.url);
     const queryFilter = searchParams.get("query") ?? undefined;
     const limit = Math.min(50, parseInt(searchParams.get("limit") ?? "20", 10) || 20);
@@ -37,11 +30,7 @@ export async function GET(req: NextRequest) {
       .order("created_at", { ascending: false })
       .limit(limit);
 
-    if (user?.id) {
-      q = q.eq("user_id", user.id);
-    } else {
-      q = q.is("user_id", null);
-    }
+    q = q.eq("user_id", user.id);
     if (queryFilter) {
       q = q.eq("query", queryFilter);
     }

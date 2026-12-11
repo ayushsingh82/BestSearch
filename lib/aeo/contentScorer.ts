@@ -1,4 +1,5 @@
 import type { AeoContentScore } from "./types";
+import { safeFetch } from "@/lib/safeFetch";
 
 /**
  * Scores a URL for AEO (Answer Engine Optimization) readiness.
@@ -9,7 +10,7 @@ export async function scorePageAeo(url: string): Promise<AeoContentScore> {
   let html = "";
 
   try {
-    const res = await fetch(url, {
+    const res = await safeFetch(url, {
       headers: { "User-Agent": "BestSearch-AEO-Scorer/1.0" },
       signal: AbortSignal.timeout(15_000),
     });

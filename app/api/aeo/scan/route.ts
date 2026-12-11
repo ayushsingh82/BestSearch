@@ -1,3 +1,5 @@
+import { requireUser } from "@/lib/auth";
+import { consumeUsage } from "@/lib/usage";
 import { buildPromptClusters } from "@/lib/aeo/promptClusters";
 import { buildIndustryPromptClusters, detectIndustry } from "@/lib/aeo/industryPrompts";
 import { runAeoScan, computeAeoScore } from "@/lib/aeo/citationShare";
@@ -24,6 +26,10 @@ export type AeoScanResponse = {
 const ALLOWED_SURFACES: AiSurface[] = ["perplexity", "chatgpt", "gemini", "claude"];
 
 export async function POST(req: Request) {
+  const auth = await requireUser();
+  if (auth instanceof Response) return auth;
+  let refund: (() => Promise<void>) | undefined;
+
   try {
     const body = await req.json();
     const { brand, category, surfaces, use_industry_prompts } = body as {
@@ -40,9 +46,17 @@ export async function POST(req: Request) {
       );
     }
 
+    if (brand.length > 100 || category.length > 100) {
+      return Response.json({ error: "brand and category are too long" }, { status: 400 });
+    }
+
     const requestedSurfaces = (Array.isArray(surfaces) && surfaces.length > 0
       ? surfaces.filter((s) => ALLOWED_SURFACES.includes(s as AiSurface))
       : ["perplexity"]) as AiSurface[];
+
+    const usage = await consumeUsage(auth.supabase, "scan");
+    if (usage instanceof Response) return usage;
+    refund = usage.refund;
 
     // Build prompt clusters — industry-specific if requested, generic otherwise
     const industry = detectIndustry(category.trim());
@@ -68,6 +82,7 @@ export async function POST(req: Request) {
 
     return Response.json(response);
   } catch (err) {
+    await refund?.();
     console.error("[AEO scan]", err);
     return Response.json({ error: "Internal server error" }, { status: 500 });
   }

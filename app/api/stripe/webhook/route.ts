@@ -16,8 +16,9 @@ type SubUpdate = {
 
 async function persist(update: SubUpdate) {
   const admin = getAdminClient();
-  if (!admin) return;
-  await admin.from("subscriptions").upsert(update, { onConflict: "user_id" });
+  if (!admin) throw new Error("SUPABASE_SERVICE_ROLE_KEY not set");
+  const { error } = await admin.from("subscriptions").upsert(update, { onConflict: "user_id" });
+  if (error) throw new Error(`Saving subscription failed: ${error.message}`);
 }
 
 function planFromMeta(meta: Stripe.Metadata | null | undefined): string | undefined {

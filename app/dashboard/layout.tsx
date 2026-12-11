@@ -1,8 +1,6 @@
 import Sidebar from "./components/Sidebar";
 
-// Login gate is disabled for now — Get Started goes straight to the dashboard.
-// Pages/APIs that need a user (Actions, Sources, Web/LLM Analytics) already
-// degrade gracefully to empty/anonymous state without auth.
+// Sign-in is enforced in middleware.ts
 export default async function DashboardLayout({
   children,
 }: {

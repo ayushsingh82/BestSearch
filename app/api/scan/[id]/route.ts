@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { extractEntities } from "@/lib/entityExtractor";
 import { calculateGlobalScore } from "@/lib/globalScoring";
 import { calculateConsensusLeaderboard } from "@/lib/consensusEngine";
@@ -14,14 +15,9 @@ export async function GET(
 ) {
   const { id } = await params;
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) {
-    return Response.json({ error: "Supabase not configured" }, { status: 503 });
-  }
-
-  const { createClient } = await import("@/lib/supabase/server");
-  const supabase = await createClient();
+  const auth = await requireUser();
+  if (auth instanceof Response) return auth;
+  const { supabase } = auth;
 
   const { data: scan, error: scanErr } = await supabase
     .from("scans")
@@ -42,7 +38,6 @@ export async function GET(
 
   const engines: ScanResponse["engines"] = {};
   const resultsForScoring: { engine: string; entities: ReturnType<typeof extractEntities> }[] = [];
-  const debug_responses: { query: string; engine: string; ai_response: string }[] = [];
   const citationInputs: { engine: string; ai_response: string; citations: string[] }[] = [];
 
   for (const row of results) {
@@ -53,13 +48,12 @@ export async function GET(
     const citationsPerResponse = (row.citations as string[][]) ?? [];
     raw.forEach((text, i) => {
       resultsForScoring.push({ engine, entities: extractEntities(text) });
-      debug_responses.push({ query: scan.query, engine, ai_response: text });
       citationInputs.push({ engine, ai_response: text, citations: citationsPerResponse[i] ?? [] });
     });
   }
 
   const variations = generateQueryVariations(scan.query).slice(0, 12);
-  const total_responses = debug_responses.length;
+  const total_responses = citationInputs.length;
   const engineCount = results.length || 1;
   const total_queries_run = Math.min(
     variations.length,
@@ -75,7 +69,6 @@ export async function GET(
     query_variations_used: variations.slice(0, total_queries_run),
     total_queries_run,
     total_responses,
-    debug_responses,
     ...(scan.volatility_index != null && scan.stability_label
       ? {
           volatility: {

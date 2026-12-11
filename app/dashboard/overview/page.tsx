@@ -598,44 +598,12 @@ export default function DashboardPage() {
                 />
               )}
 
-              {result.debug_responses && result.debug_responses.length > 0 && (
-                <details className="mt-6">
-                  <summary className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] cursor-pointer">
-                    Debug: Query → Engine → Raw AI Response
-                  </summary>
-                  <div className="mt-2 space-y-4 max-h-[400px] overflow-y-auto">
-                    {result.debug_responses.map((r, i) => (
-                      <div
-                        key={i}
-                        className="p-3 bg-[var(--secondary)] border border-[var(--border)] rounded font-ibm-mono text-[11px]"
-                      >
-                        <div className="text-[var(--accent)]">
-                          {r.query} → {r.engine}
-                        </div>
-                        <pre className="mt-2 text-[var(--muted-foreground)] whitespace-pre-wrap break-words">
-                          {r.ai_response || "(empty)"}
-                        </pre>
-                      </div>
-                    ))}
-                  </div>
-                </details>
-              )}
-
               <details className="mt-6">
                 <summary className="font-ibm-mono text-[11px] text-[var(--muted-foreground)] cursor-pointer">
                   Raw JSON
                 </summary>
                 <pre className="mt-2 p-4 bg-[var(--secondary)] border border-[var(--border)] font-ibm-mono text-[11px] text-[var(--muted-foreground)] overflow-x-auto rounded max-h-[300px] overflow-y-auto">
-                  {JSON.stringify(
-                    {
-                      ...result,
-                      debug_responses: result.debug_responses?.length
-                        ? `[${result.debug_responses.length} raw responses - see Debug panel above]`
-                        : undefined,
-                    },
-                    null,
-                    2
-                  )}
+                  {JSON.stringify(result, null, 2)}
                 </pre>
               </details>
             </div>

@@ -10,6 +10,9 @@ export type SlackAlertPayload = {
 export async function sendSlackAlert(webhookUrl: string, payload: SlackAlertPayload): Promise<void> {
   const { query, target_brand, rank_before, rank_after, engines_gained, engines_lost } = payload;
 
+  // The URL is typed by the user: only ever post to Slack itself
+  if (!webhookUrl.startsWith("https://hooks.slack.com/")) return;
+
   const lines: string[] = [`*BestSearch rank change: ${target_brand}*`, `Query: \`${query}\``];
 
   if (rank_before != null && rank_after != null) {

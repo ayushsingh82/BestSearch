@@ -4,6 +4,7 @@ import { useState, Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter, useSearchParams } from "next/navigation";
+import { safePath } from "@/lib/safePath";
 
 function LoginForm() {
   const [email, setEmail] = useState("");
@@ -14,6 +15,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
+  const next = safePath(searchParams.get("next"));
 
   const supabase = createClient();
 
@@ -22,28 +24,19 @@ function LoginForm() {
     setLoading(true);
     setMessage(null);
 
-    const supabaseConfigured =
-      !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (!supabaseConfigured) {
-      router.push("/dashboard");
-      router.refresh();
-      return;
-    }
-
     try {
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${location.origin}/auth/callback?next=/dashboard` },
+          options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
         });
         if (error) throw error;
         setMessage({ type: "success", text: "Check your email to confirm your account." });
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.push("/dashboard");
+        router.push(next);
         router.refresh();
       }
     } catch (err: unknown) {

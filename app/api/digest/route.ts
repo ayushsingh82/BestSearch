@@ -2,15 +2,17 @@
 // Requires RESEND_API_KEY and RESEND_FROM_EMAIL env vars.
 // Protected by CRON_SECRET env var — set it, pass as Bearer token.
 
-import { createClient } from "@/lib/supabase/server";
+import { getAdminClient } from "@/lib/supabase/admin";
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export async function POST(req: Request) {
+  // Without a secret anyone could send these emails, so refuse
   const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  if (!secret) return Response.json({ error: "CRON_SECRET not set" }, { status: 503 });
+  if (req.headers.get("authorization") !== `Bearer ${secret}`) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const resendKey = process.env.RESEND_API_KEY;
@@ -20,7 +22,9 @@ export async function POST(req: Request) {
   }
 
   try {
-    const supabase = await createClient();
+    // Cron has no user session, so this needs the service role
+    const supabase = getAdminClient();
+    if (!supabase) return Response.json({ error: "SUPABASE_SERVICE_ROLE_KEY not set" }, { status: 503 });
 
     // Find users who opted in to digest
     const { data: settings } = await supabase
@@ -55,11 +59,11 @@ export async function POST(req: Request) {
       if (!scans?.length) continue;
 
       const scanList = scans
-        .map((s) => `• ${s.query} — ${new Date(s.created_at).toLocaleDateString()}`)
+        .map((s) => `• ${escapeHtml(s.query)} — ${new Date(s.created_at).toLocaleDateString()}`)
         .join("\n");
 
       const html = `
-        <h2>Your weekly BestSearch digest for <strong>${target_brand}</strong></h2>
+        <h2>Your weekly BestSearch digest for <strong>${escapeHtml(target_brand)}</strong></h2>
         <p>You ran ${scans.length} scan${scans.length !== 1 ? "s" : ""} this week:</p>
         <pre style="background:#f4f4f4;padding:12px;border-radius:4px">${scanList}</pre>
         <p>Log in to see your full ranking trends and citation intelligence.</p>

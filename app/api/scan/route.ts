@@ -6,7 +6,8 @@ import {
   type ConsensusLeaderboardEntry,
 } from "@/lib/consensusEngine";
 import { aggregateCitations, type CitationIntelligence } from "@/lib/citationAggregator";
-import { checkRateLimit } from "@/lib/rateLimit";
+import { requireUser } from "@/lib/auth";
+import { consumeUsage } from "@/lib/usage";
 import { cacheKey, getCached, setCached } from "@/lib/scanCache";
 const RANK_WEIGHTS: Record<number, number> = {
   1: 10,
@@ -30,7 +31,6 @@ export type ScanResponse = {
   query_variations_used: string[];
   total_queries_run: number;
   total_responses: number;
-  debug_responses?: { query: string; engine: string; ai_response: string }[];
   volatility?: { volatility_index: number; stability_label: string };
   citation_intelligence?: CitationIntelligence;
 };
@@ -66,7 +66,15 @@ function buildPerEngineLeaderboards(
   return byEngine;
 }
 
+const ALLOWED_ENGINES = ["perplexity", "openai", "gemini", "claude", "chatgpt_search"];
+const MAX_TEXT = 200;
+
 export async function POST(req: Request) {
+  const auth = await requireUser();
+  if (auth instanceof Response) return auth;
+  const { supabase, user } = auth;
+  let refund: (() => Promise<void>) | undefined;
+
   try {
     const body = await req.json();
     const { query, engines, target_brand, force_refresh, location } = body as {
@@ -91,21 +99,18 @@ export async function POST(req: Request) {
       );
     }
 
-    // Rate limit by IP (unauthenticated) — checked before quota so even logged-out users are protected
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      req.headers.get("x-real-ip") ??
-      "unknown";
-    const rl = checkRateLimit(ip);
-    if (!rl.allowed) {
-      return Response.json(
-        { error: `Too many requests. Retry in ${Math.ceil(rl.retryAfterMs / 1000)}s.` },
-        { status: 429, headers: { "Retry-After": String(Math.ceil(rl.retryAfterMs / 1000)) } }
-      );
+    if (
+      q.length > MAX_TEXT ||
+      (location?.length ?? 0) > MAX_TEXT ||
+      (target_brand?.length ?? 0) > MAX_TEXT ||
+      engines.length > ALLOWED_ENGINES.length ||
+      !engines.every((e) => ALLOWED_ENGINES.includes(e))
+    ) {
+      return Response.json({ error: "Invalid query or engines" }, { status: 400 });
     }
 
-    // Cache hit — return immediately (skip quota decrement too)
-    const key = cacheKey(q, engines);
+    // Cached per user and per input, so nobody sees another account's result
+    const key = JSON.stringify([user.id, cacheKey(q, engines), location?.trim() ?? "", target_brand?.trim() ?? ""]);
     if (!force_refresh) {
       const cached = getCached(key);
       if (cached) {
@@ -113,28 +118,9 @@ export async function POST(req: Request) {
       }
     }
 
-    const supabaseUrlPre = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKeyPre = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (supabaseUrlPre && supabaseKeyPre) {
-      const { createClient } = await import("@/lib/supabase/server");
-      const supabasePre = await createClient();
-      const {
-        data: { user: userPre },
-      } = await supabasePre.auth.getUser();
-      if (userPre) {
-        const { getQuotaStatus } = await import("@/lib/quota");
-        const quota = await getQuotaStatus(supabasePre, userPre.id);
-        if (quota.remaining != null && quota.remaining <= 0) {
-          return Response.json(
-            {
-              error: `Free plan limit reached (${quota.limit} scans/month). Upgrade to continue.`,
-              quota,
-            },
-            { status: 402 }
-          );
-        }
-      }
-    }
+    const usage = await consumeUsage(supabase, "scan");
+    if (usage instanceof Response) return usage;
+    refund = usage.refund;
 
     const responses = await runScan({ query: q, engines, location: location?.trim() || undefined });
     const resultsForScoring = responses.map((r) => ({
@@ -155,21 +141,11 @@ export async function POST(req: Request) {
 
     let scanId: string | undefined;
     let volatility: ScanResponse["volatility"];
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (supabaseUrl && supabaseKey) {
-      try {
-        const { createClient } = await import("@/lib/supabase/server");
-        const supabase = await createClient();
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
+    try {
         const { data: scanRow, error: scanErr } = await supabase
           .from("scans")
           .insert({
-            user_id: user?.id ?? null,
+            user_id: user.id,
             query: q,
             target_brand: target_brand ?? null,
           })
@@ -212,7 +188,7 @@ export async function POST(req: Request) {
           }
 
           // Slack alert: fire if user has a webhook and a target brand rank changed
-          if (user?.id && target_brand) {
+          if (target_brand) {
             try {
               const { data: userSettings } = await supabase
                 .from("user_settings")
@@ -254,9 +230,8 @@ export async function POST(req: Request) {
             }
           }
         }
-      } catch {
-        // Persistence optional
-      }
+    } catch {
+      // Persistence optional
     }
 
     const citation_intelligence = aggregateCitations(
@@ -273,11 +248,6 @@ export async function POST(req: Request) {
       query_variations_used,
       total_queries_run,
       total_responses,
-      debug_responses: responses.map((r) => ({
-        query: r.query,
-        engine: r.engine,
-        ai_response: r.ai_response,
-      })),
       ...(volatility && { volatility }),
       citation_intelligence,
     };
@@ -285,7 +255,8 @@ export async function POST(req: Request) {
     setCached(key, response);
     return Response.json(response);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Scan failed";
-    return Response.json({ error: message }, { status: 500 });
+    await refund?.();
+    console.error("[scan]", err);
+    return Response.json({ error: "Scan failed. Please try again." }, { status: 500 });
   }
 }

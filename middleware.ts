@@ -6,10 +6,21 @@ export async function middleware(request: NextRequest) {
     request: { headers: request.headers },
   });
 
+  // Pages that need an account
+  const { pathname } = request.nextUrl;
+  const isPrivate = /^\/(dashboard|aeo)(\/|$)/.test(pathname);
+  // Local design work only: DEV_SKIP_AUTH=1 opens these pages (never the APIs)
+  const devSkip = process.env.NODE_ENV !== "production" && process.env.DEV_SKIP_AUTH === "1";
+  const toLogin = () => {
+    const login = new URL("/login", request.url);
+    login.searchParams.set("next", pathname);
+    return NextResponse.redirect(login);
+  };
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {
-    return response;
+    return isPrivate && !devSkip ? toLogin() : response;
   }
 
   const supabase = createServerClient(url, key, {
@@ -25,7 +36,8 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
+  if (isPrivate && !data.user && !devSkip) return toLogin();
 
   return response;
 }

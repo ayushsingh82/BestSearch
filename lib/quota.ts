@@ -35,9 +35,10 @@ export async function getQuotaStatus(
   monthStart.setUTCHours(0, 0, 0, 0);
 
   const { count } = await supabase
-    .from("scans")
+    .from("usage_events")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
+    .eq("kind", "scan")
     .gte("created_at", monthStart.toISOString());
 
   const used = count ?? 0;
